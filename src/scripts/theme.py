@@ -113,3 +113,35 @@ def overlay(w: int, h: int, rx: int = 18, beam: bool = True) -> str:
 
 def card_clip(w: int, h: int, rx: int = 18) -> str:
     return f'<clipPath id="card"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+
+
+# ───────────────────── light-mode twin ─────────────────────
+# GitHub shows <picture><source media="(prefers-color-scheme: light)"> to readers on
+# the light theme. Every builder writes NAME.svg and NAME-light.svg from one source by
+# swapping the palette below, so the two variants can never drift apart.
+LIGHT = {
+    BG: "#FFFFFF", BG_MID: "#F7FAF9", BG_END: "#F1F6F4",
+    PANEL: "#F6F8FA", BORDER: "#D0D7DE",
+    ACCENT: "#0B8A47",            # deeper green: 4.6:1 on white, still reads as "the green"
+    TEXT: "#0F172A", SUBTLE: "#475569", DIM: "#E2E8F0",
+    "#07151A": "#ECFDF3", "#061017": "#FFFFFF",   # emblem core fills
+    'fill="#000" fill-opacity=".28"': 'fill="#0F172A" fill-opacity=".035"',  # lighter scanlines
+    'stdDeviation="3"': 'stdDeviation="1.2"',     # tighter glow on white
+}
+
+
+def to_light(svg: str) -> str:
+    for dark, light in LIGHT.items():
+        svg = svg.replace(dark, light)
+    return svg
+
+
+def save_pair(path: str, svg: str) -> None:
+    """Write path (dark) and path-light.svg (light twin)."""
+    import os
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    root, ext = os.path.splitext(path)
+    for p, body in ((path, svg), (f"{root}-light{ext}", to_light(svg))):
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(body)
+    print(f"wrote {os.path.relpath(os.path.normpath(path))} (+ -light)  {len(svg.encode()) / 1024:.1f} KB")

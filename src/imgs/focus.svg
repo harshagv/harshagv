@@ -39,7 +39,24 @@
       .beam   { animation: beam 7s linear infinite; }
       .pulse  { animation: pulse 2.4s ease-in-out infinite; }
       @keyframes orbit { to { transform: rotate(360deg); } }
-      .orb { animation: orbit 14s linear infinite; transform-origin: 0 0; }@keyframes seek0 { from { transform: translateX(-60px); } to { transform: translateX(250px); } }
+      .orb { animation: orbit 14s linear infinite; transform-origin: 0 0; }
+      .mx { opacity: 0; }
+      @keyframes hookIn { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 12% { opacity: 1; }
+                          45% { transform: translate(0, 0); opacity: 1; } 52%, 100% { transform: translate(0, 0); opacity: 0; } }
+      .hook { animation: hookIn 2.4s cubic-bezier(.5,0,.3,1) infinite; }
+      @keyframes ripple { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
+      .rip { transform-box: fill-box; transform-origin: center; animation: ripple 2.4s ease-out infinite; }
+      @keyframes hop { 0%, 100% { transform: translate(0px, -14px); } 30% { transform: translate(-14px, 10px); }
+                       63% { transform: translate(14px, 10px); } }
+      .msg { opacity: 1; animation: hop 3s cubic-bezier(.6,0,.4,1) infinite; }
+      @keyframes flip { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+      .bit { animation: flip 1.4s steps(1) infinite; }
+      @keyframes sweepY { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { transform: translateY(19px); opacity: 0; } }
+      .lockscan { animation: sweepY 2.2s ease-in-out infinite; }
+      @keyframes verify { 0%, 100% { opacity: 0; } 12%, 30% { opacity: .85; } }
+      .blk { animation: verify 2.7s ease-out infinite; }
+      @keyframes linkPulse { 0%, 100% { opacity: .25; } 20% { opacity: 1; } }
+      .lnk { animation: linkPulse 2.7s ease-out infinite; }@keyframes seek0 { from { transform: translateX(-60px); } to { transform: translateX(250px); } }
       .s0 { animation: seek0 2.8s cubic-bezier(.45,0,.55,1) 0.0s infinite; }@keyframes seek1 { from { transform: translateX(-60px); } to { transform: translateX(250px); } }
       .s1 { animation: seek1 2.8s cubic-bezier(.45,0,.55,1) 0.7s infinite; }@keyframes seek2 { from { transform: translateX(-60px); } to { transform: translateX(250px); } }
       .s2 { animation: seek2 2.8s cubic-bezier(.45,0,.55,1) 1.4s infinite; }@keyframes seek3 { from { transform: translateX(-60px); } to { transform: translateX(250px); } }
@@ -48,7 +65,7 @@
         *, *::before, *::after { animation: none !important; }
         .fade { opacity: 1 !important; }
         .beam { display: none; }
-        .seek { transform: translateX(0); }
+        .seek { transform: translateX(0); } .orb { display: none; }
       }
     </style>
   </defs>
@@ -61,6 +78,11 @@
       <g class="orb" style="animation-delay:-0s"><circle cx="27" cy="0" r="2.4" fill="#F8FAFC" stroke="none"/></g>
       <path d="M0 -18 L15.6 -9 V9 L0 18 L-15.6 9 V-9 Z" fill="none"/>
       <circle r="4.5" fill="#39FF88"/><path d="M0 -4.5V-18M3.9 2.3L15.6 9M-3.9 2.3L-15.6 9"/>
+      <g fill="#F8FAFC" stroke="none">
+        <circle class="mx hook" r="2.3" style="--x:0px;--y:-18px"/>
+        <circle class="mx hook" r="2.3" style="--x:15.6px;--y:9px;animation-delay:.8s"/>
+        <circle class="mx hook" r="2.3" style="--x:-15.6px;--y:9px;animation-delay:1.6s"/></g>
+      <circle class="mx rip" r="4.5" style="animation-delay:1.08s"/>
     </g>
     <text x="88.0" y="96" font-size="21" font-weight="700" fill="#F8FAFC">eBPF</text>
     <text x="24.0" y="142" font-size="14" fill="#A4B4C4">runtime defense</text>
@@ -78,6 +100,8 @@
       <g class="orb" style="animation-delay:-3s"><circle cx="27" cy="0" r="2.4" fill="#F8FAFC" stroke="none"/></g>
       <circle cx="0" cy="-14" r="4.5"/><circle cx="-14" cy="10" r="4.5"/><circle cx="14" cy="10" r="4.5"/>
       <circle r="5" fill="#39FF88"/><path d="M0 -9.5V-5M-10.2 7.4L-4.3 2.6M10.2 7.4L4.3 2.6M-9.5 10H9.5" stroke-dasharray="2 3"/>
+      <circle class="mx msg" r="2.6" fill="#F8FAFC" stroke="none"/>
+      <circle class="mx rip" r="5" style="animation-duration:3s"/>
     </g>
     <text x="342.0" y="96" font-size="21" font-weight="700" fill="#F8FAFC">Agentic AI</text>
     <text x="278.0" y="142" font-size="14" fill="#A4B4C4">autonomous response</text>
@@ -96,6 +120,11 @@
       <rect x="-14" y="-3" width="28" height="22" rx="4"/><path d="M-9 -3V-9a9 9 0 0 1 18 0V-3"/>
       <g fill="#39FF88" stroke="none"><circle cx="-6" cy="4" r="1.6"/><circle cx="0" cy="4" r="1.6"/><circle cx="6" cy="4" r="1.6"/>
       <circle cx="-6" cy="11" r="1.6"/><circle cx="0" cy="11" r="1.6"/><circle cx="6" cy="11" r="1.6"/></g>
+      <g fill="#F8FAFC" stroke="none">
+        <circle class="mx bit" cx="-6" cy="4" r="1.7"/><circle class="mx bit" cx="0" cy="4" r="1.7" style="animation-delay:-.5s"/>
+        <circle class="mx bit" cx="6" cy="4" r="1.7" style="animation-delay:-1s"/><circle class="mx bit" cx="-6" cy="11" r="1.7" style="animation-delay:-.8s"/>
+        <circle class="mx bit" cx="0" cy="11" r="1.7" style="animation-delay:-.2s"/><circle class="mx bit" cx="6" cy="11" r="1.7" style="animation-delay:-1.2s"/></g>
+      <path class="mx lockscan" d="M-11 -1H11" stroke="#F8FAFC" stroke-width="1.2"/>
     </g>
     <text x="596.0" y="96" font-size="21" font-weight="700" fill="#F8FAFC">PQC + FHE</text>
     <text x="532.0" y="142" font-size="14" fill="#A4B4C4">post-quantum privacy</text>
@@ -113,6 +142,12 @@
       <g class="orb" style="animation-delay:-9s"><circle cx="27" cy="0" r="2.4" fill="#F8FAFC" stroke="none"/></g>
       <rect x="-21" y="-7" width="12" height="14" rx="3"/><rect x="-6" y="-7" width="12" height="14" rx="3" fill="#39FF88" fill-opacity=".25"/>
       <rect x="9" y="-7" width="12" height="14" rx="3"/><path d="M-9 0H-6M6 0H9"/>
+      <g fill="#39FF88" stroke="none">
+        <rect class="mx blk" x="-21" y="-7" width="12" height="14" rx="3"/>
+        <rect class="mx blk" x="-6" y="-7" width="12" height="14" rx="3" style="animation-delay:.35s"/>
+        <rect class="mx blk" x="9" y="-7" width="12" height="14" rx="3" style="animation-delay:.7s"/></g>
+      <path class="mx lnk" d="M-9 0H-6" stroke="#F8FAFC" stroke-width="2" style="animation-delay:.2s"/>
+      <path class="mx lnk" d="M6 0H9" stroke="#F8FAFC" stroke-width="2" style="animation-delay:.55s"/>
     </g>
     <text x="850.0" y="96" font-size="21" font-weight="700" fill="#F8FAFC">Blockchain</text>
     <text x="786.0" y="142" font-size="14" fill="#A4B4C4">immutable audit trails</text>

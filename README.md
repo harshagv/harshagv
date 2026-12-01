@@ -1,18 +1,23 @@
 <!--
 ================================================================================
-  README — harshagv · Cloud Cyber Enigma v3.2
+  README — harshagv · Cloud Cyber Enigma v3.3
   Palette   #050B12 → #07131A → #090D1E navy canvas · #39FF88 green accent
             #F8FAFC white text · #A4B4C4 subtle · #64748B muted   (src/scripts/theme.py)
-  Static    src/banner/{hero,footer}.svg · src/imgs/{focus,stack}.svg
+  Static    src/banner/{hero,footer}.svg · src/imgs/{focus,stack}.svg · src/imgs/certs/*.svg
             ← python src/scripts/build_static.py
-  Live      stats.svg + snake-phosphor.svg on the `output` branch
+  Live      stats · heatmap · writing-N · snake on the `output` branch
             ← .github/workflows/snake.yml (every 6h + on push)
+  Themes    every card has a -light.svg twin, picked via <picture> on GitHub's light theme
+  Writing   the WRITING block below is rewritten by the workflow from the Medium feed
   Every image is self-hosted: no third-party render services to go down.
 ================================================================================
 -->
 
 <a href="https://harshagv.me">
-  <img src="src/banner/hero.svg" width="100%" alt="Terminal banner. $ whoami → harsha g v. $ cat ./role → Cloud Security Engineer · DevSecOps SME · Zero Trust Advocate · Application Security Engineer. I build secure cloud systems that withstand threats." />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/banner/hero-light.svg" />
+    <img src="src/banner/hero.svg" width="100%" alt="Terminal banner. $ whoami → harsha g v. $ cat ./role → Cloud Security Engineer · DevSecOps SME · Zero Trust Advocate · Application Security Engineer. I build secure cloud systems that withstand threats." />
+  </picture>
 </a>
 
 <p align="center">
@@ -27,45 +32,75 @@
   <a href="https://leetcode.com/harsha_gv/"><img src="https://img.shields.io/badge/LeetCode-081520?style=for-the-badge&logo=leetcode&logoColor=39FF88" alt="LeetCode" /></a>
 </p>
 
+<p align="center">
+  <a href="#about"><kbd>~/about</kbd></a> ·
+  <a href="#exploring"><kbd>~/exploring</kbd></a> ·
+  <a href="#stack"><kbd>~/stack</kbd></a> ·
+  <a href="#credentials"><kbd>~/credentials</kbd></a> ·
+  <a href="#writing"><kbd>~/writing</kbd></a> ·
+  <a href="#activity"><kbd>~/activity</kbd></a>
+</p>
+
 ### `~/about`
 
 Years in the digital trenches of **FinTech, crypto and banking**, hardening multi-cloud **(AWS / Azure)** and containerized platforms. I specialize in **Kubernetes security**, **secure SDLC enablement**, and building a pragmatic security posture from the ground up that stays resilient under adversarial pressure.
 
 > **Mission** — fortify organizations and keep them digitally resilient in an ever-evolving threat landscape.
 
+<a name="exploring"></a>
 ### `~/exploring` &nbsp;<sub>next-generation cloud-native security</sub>
 
-<img src="src/imgs/focus.svg" width="100%" alt="Currently exploring: eBPF for runtime defense · Agentic AI for autonomous response · PQC + FHE for post-quantum privacy · Blockchain for immutable audit trails." />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/focus-light.svg" />
+  <img src="src/imgs/focus.svg" width="100%" alt="Currently exploring: eBPF for runtime defense · Agentic AI for autonomous response · PQC + FHE for post-quantum privacy · Blockchain for immutable audit trails." />
+</picture>
 
 ### `~/stack`
 
-<img src="src/imgs/stack.svg" width="100%" alt="Tech stack grouped by function. Cloud & Platform: AWS, Azure, Kubernetes, Docker, Terraform, Cloudflare. Identity & Secrets: Teleport, Entra ID, Duo, HashiCorp Vault, Jamf, Intune. DevSecOps & AppSec: Snyk, Trivy, Checkov, GitHub Advanced Security, SonarQube, Azure DevOps, GitHub Actions, Burp Suite, OWASP ZAP. Cloud & Container Security: Falco, StackRox, AWS Security Hub, GuardDuty, Defender for Cloud, Aqua Security. Detection & Response: CrowdStrike, SentinelOne, Splunk, ELK Stack, Microsoft Sentinel, Wazuh, Zscaler, Tenable Nessus. Observability: Datadog, Prometheus, Grafana. Languages: Python, Go, Bash." />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/stack-light.svg" />
+  <img src="src/imgs/stack.svg" width="100%" alt="Tech stack grouped by function. Cloud & Platform: AWS, Azure, Kubernetes, Docker, Terraform, Cloudflare. Identity & Secrets: Teleport, Entra ID, Duo, HashiCorp Vault, Jamf, Intune. DevSecOps & AppSec: Snyk, Trivy, Checkov, GitHub Advanced Security, SonarQube, Azure DevOps, GitHub Actions, Burp Suite, OWASP ZAP. Cloud & Container Security: Falco, StackRox, AWS Security Hub, GuardDuty, Defender for Cloud, Aqua Security. Detection & Response: CrowdStrike, SentinelOne, Splunk, ELK Stack, Microsoft Sentinel, Wazuh, Zscaler, Tenable Nessus. Observability: Datadog, Prometheus, Grafana. Languages: Python, Go, Bash." />
+</picture>
 
 ### `~/credentials`
 
 <table>
   <tr>
-    <td width="33%" valign="top"><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/caa35793-d064-49be-8509-94685b90b26e"><b>Security — Specialty</b></a><br/><sub>Amazon Web Services</sub></td>
-    <td width="33%" valign="top"><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/70f4c532-01b6-41fc-85cd-05be931b6d67"><b>Solutions Architect — Professional</b></a><br/><sub>Amazon Web Services</sub></td>
-    <td width="33%" valign="top"><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/238268f2-9296-4d38-9a97-cf2c8c87cec6"><b>DevOps Engineer — Professional</b></a><br/><sub>Amazon Web Services</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/aws-security-light.svg" /><img src="src/imgs/certs/aws-security.svg" width="44" height="44" align="left" alt="verified" /></picture><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/caa35793-d064-49be-8509-94685b90b26e"><b>Security — Specialty</b></a><br/><sub>Amazon Web Services</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/aws-sa-pro-light.svg" /><img src="src/imgs/certs/aws-sa-pro.svg" width="44" height="44" align="left" alt="verified" /></picture><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/70f4c532-01b6-41fc-85cd-05be931b6d67"><b>Solutions Architect — Professional</b></a><br/><sub>Amazon Web Services</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/aws-devops-pro-light.svg" /><img src="src/imgs/certs/aws-devops-pro.svg" width="44" height="44" align="left" alt="verified" /></picture><code>AWS</code>&nbsp; <a href="https://www.credly.com/badges/238268f2-9296-4d38-9a97-cf2c8c87cec6"><b>DevOps Engineer — Professional</b></a><br/><sub>Amazon Web Services</sub></td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><code>CKS</code>&nbsp; <a href="https://www.credly.com/badges/f4ff4177-1d50-4ba3-9387-c2c193ea1033"><b>Certified Kubernetes Security Specialist</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
-    <td width="33%" valign="top"><code>CKA</code>&nbsp; <a href="https://www.credly.com/badges/fff121e3-2158-4d11-bee4-7563344c9599"><b>Certified Kubernetes Administrator</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
-    <td width="33%" valign="top"><code>KCNA</code>&nbsp; <a href="https://www.credly.com/badges/d257f0c3-d1c0-4bf3-be03-f49e32715e58"><b>Kubernetes and Cloud Native Associate</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/cks-light.svg" /><img src="src/imgs/certs/cks.svg" width="44" height="44" align="left" alt="verified" /></picture><code>CKS</code>&nbsp; <a href="https://www.credly.com/badges/f4ff4177-1d50-4ba3-9387-c2c193ea1033"><b>Certified Kubernetes Security Specialist</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/cka-light.svg" /><img src="src/imgs/certs/cka.svg" width="44" height="44" align="left" alt="verified" /></picture><code>CKA</code>&nbsp; <a href="https://www.credly.com/badges/fff121e3-2158-4d11-bee4-7563344c9599"><b>Certified Kubernetes Administrator</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/kcna-light.svg" /><img src="src/imgs/certs/kcna.svg" width="44" height="44" align="left" alt="verified" /></picture><code>KCNA</code>&nbsp; <a href="https://www.credly.com/badges/d257f0c3-d1c0-4bf3-be03-f49e32715e58"><b>Kubernetes and Cloud Native Associate</b></a><br/><sub>CNCF · Linux Foundation</sub></td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><code>CC</code>&nbsp; <a href="https://www.credly.com/badges/c74071e9-8c82-41f9-97fc-4f0809057d9b"><b>Certified in Cybersecurity</b></a><br/><sub>ISC2</sub></td>
-    <td width="33%" valign="top"><code>CSM</code>&nbsp; <a href="https://badgecert.com/bc/html/profile.jsp?k=fdoihhc"><b>Certified ScrumMaster</b></a><br/><sub>Scrum Alliance</sub></td>
-    <td width="33%" valign="top"><code>CSPO</code>&nbsp; <a href="https://badgecert.com/bc/html/profile.jsp?k=xyhdzjz"><b>Certified Scrum Product Owner</b></a><br/><sub>Scrum Alliance</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/isc2-cc-light.svg" /><img src="src/imgs/certs/isc2-cc.svg" width="44" height="44" align="left" alt="verified" /></picture><code>CC</code>&nbsp; <a href="https://www.credly.com/badges/c74071e9-8c82-41f9-97fc-4f0809057d9b"><b>Certified in Cybersecurity</b></a><br/><sub>ISC2</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/csm-light.svg" /><img src="src/imgs/certs/csm.svg" width="44" height="44" align="left" alt="verified" /></picture><code>CSM</code>&nbsp; <a href="https://badgecert.com/bc/html/profile.jsp?k=fdoihhc"><b>Certified ScrumMaster</b></a><br/><sub>Scrum Alliance</sub></td>
+    <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/certs/cspo-light.svg" /><img src="src/imgs/certs/cspo.svg" width="44" height="44" align="left" alt="verified" /></picture><code>CSPO</code>&nbsp; <a href="https://badgecert.com/bc/html/profile.jsp?k=xyhdzjz"><b>Certified Scrum Product Owner</b></a><br/><sub>Scrum Alliance</sub></td>
   </tr>
 </table>
 
 <sub>Every credential links to its verifiable badge · <a href="https://www.credly.com/users/harshagv/badges">all badges on Credly →</a></sub>
 
+### `~/writing`
+
+<!-- WRITING:START -->
+<a href="https://medium.com/@harshagv"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1.svg" width="100%" alt="Read my articles on Medium" /></picture></a>
+<!-- WRITING:END -->
+
 ### `~/activity`
 
-<img src="https://raw.githubusercontent.com/harshagv/harshagv/output/stats.svg" width="100%" alt="GitHub stats for harshagv over the last 12 months: contributions, commits, pull requests, reviews, issues, repos, stars, streaks, top languages and weekly activity." />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/stats-light.svg" />
+  <img src="https://raw.githubusercontent.com/harshagv/harshagv/output/stats.svg" width="100%" alt="GitHub stats for harshagv over the last 12 months: contributions, commits, pull requests, reviews, issues, repos, stars, streaks, top languages and weekly activity." />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/heatmap-light.svg" />
+  <img src="https://raw.githubusercontent.com/harshagv/harshagv/output/heatmap.svg" width="100%" alt="Contribution heatmap for the last 12 months, lighting up week by week." />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/snake-phosphor.svg" />
@@ -74,5 +109,8 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 </picture>
 
 <a href="https://harshagv.me">
-  <img src="src/banner/footer.svg" width="100%" alt="Harsha G V / Cloud &amp; Cybersecurity. Thanks for stopping by. Let's secure what's next. Cloud security · DevSecOps · AppSec · AI security. Cloud. Cyber. Enigma." />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/banner/footer-light.svg" />
+    <img src="src/banner/footer.svg" width="100%" alt="Harsha G V / Cloud &amp; Cybersecurity. Thanks for stopping by. Let's secure what's next. Cloud security · DevSecOps · AppSec · AI security. Cloud. Cyber. Enigma." />
+  </picture>
 </a>

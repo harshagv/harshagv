@@ -14,7 +14,7 @@ import os
 
 from theme import (ACCENT, BG, BORDER, DIM, HAZE, MONO, MUTED, PANEL, SANS, SUBTLE, TEXT,
                    card_clip, css_common, defs_common, esc, frame, overlay,
-                   reduced_motion, text_w)
+                   reduced_motion, save_pair, text_w)
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BANNER = os.path.join(SRC, "banner")
@@ -53,7 +53,7 @@ STACK = [  # grouped by function, not alphabet
     ("Languages", ["Python", "Go", "Bash"]),
 ]
 
-VERSION = "v3.2"
+VERSION = "v3.3"
 
 
 # ───────────────────────────── helpers ─────────────────────────────
@@ -64,11 +64,7 @@ def svg_open(w, h, title, desc):
 
 
 def write(folder, name, body):
-    os.makedirs(folder, exist_ok=True)
-    path = os.path.join(folder, name)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(body)
-    print(f"wrote {os.path.relpath(os.path.normpath(path))}  ({len(body.encode()) / 1024:.1f} KB)")
+    save_pair(os.path.join(folder, name), body)
 
 
 class Typer:
@@ -277,6 +273,53 @@ ICONS = {
 }
 
 
+# Per-topic micro-animations layered on top of each icon (icon coordinates).
+# Transient marks start at opacity 0, so with reduced motion they simply vanish.
+MICRO_CSS = """
+      .mx { opacity: 0; }
+      @keyframes hookIn { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 12% { opacity: 1; }
+                          45% { transform: translate(0, 0); opacity: 1; } 52%, 100% { transform: translate(0, 0); opacity: 0; } }
+      .hook { animation: hookIn 2.4s cubic-bezier(.5,0,.3,1) infinite; }
+      @keyframes ripple { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
+      .rip { transform-box: fill-box; transform-origin: center; animation: ripple 2.4s ease-out infinite; }
+      @keyframes hop { 0%, 100% { transform: translate(0px, -14px); } 30% { transform: translate(-14px, 10px); }
+                       63% { transform: translate(14px, 10px); } }
+      .msg { opacity: 1; animation: hop 3s cubic-bezier(.6,0,.4,1) infinite; }
+      @keyframes flip { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+      .bit { animation: flip 1.4s steps(1) infinite; }
+      @keyframes sweepY { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { transform: translateY(19px); opacity: 0; } }
+      .lockscan { animation: sweepY 2.2s ease-in-out infinite; }
+      @keyframes verify { 0%, 100% { opacity: 0; } 12%, 30% { opacity: .85; } }
+      .blk { animation: verify 2.7s ease-out infinite; }
+      @keyframes linkPulse { 0%, 100% { opacity: .25; } 20% { opacity: 1; } }
+      .lnk { animation: linkPulse 2.7s ease-out infinite; }"""
+
+MICRO = {
+    # packets ride the three hook lines into the kernel, which ripples on arrival
+    "ebpf": """<g fill="{t}" stroke="none">
+        <circle class="mx hook" r="2.3" style="--x:0px;--y:-18px"/>
+        <circle class="mx hook" r="2.3" style="--x:15.6px;--y:9px;animation-delay:.8s"/>
+        <circle class="mx hook" r="2.3" style="--x:-15.6px;--y:9px;animation-delay:1.6s"/></g>
+      <circle class="mx rip" r="4.5" style="animation-delay:1.08s"/>""",
+    # a message hops agent to agent; the orchestrator ripples each lap
+    "agent": """<circle class="mx msg" r="2.6" fill="{t}" stroke="none"/>
+      <circle class="mx rip" r="5" style="animation-duration:3s"/>""",
+    # bits flip under encryption while a scan line passes through the lock
+    "lock": """<g fill="{t}" stroke="none">
+        <circle class="mx bit" cx="-6" cy="4" r="1.7"/><circle class="mx bit" cx="0" cy="4" r="1.7" style="animation-delay:-.5s"/>
+        <circle class="mx bit" cx="6" cy="4" r="1.7" style="animation-delay:-1s"/><circle class="mx bit" cx="-6" cy="11" r="1.7" style="animation-delay:-.8s"/>
+        <circle class="mx bit" cx="0" cy="11" r="1.7" style="animation-delay:-.2s"/><circle class="mx bit" cx="6" cy="11" r="1.7" style="animation-delay:-1.2s"/></g>
+      <path class="mx lockscan" d="M-11 -1H11" stroke="{t}" stroke-width="1.2"/>""",
+    # blocks verify left to right, links light up as the hash propagates
+    "chain": """<g fill="{a}" stroke="none">
+        <rect class="mx blk" x="-21" y="-7" width="12" height="14" rx="3"/>
+        <rect class="mx blk" x="-6" y="-7" width="12" height="14" rx="3" style="animation-delay:.35s"/>
+        <rect class="mx blk" x="9" y="-7" width="12" height="14" rx="3" style="animation-delay:.7s"/></g>
+      <path class="mx lnk" d="M-9 0H-6" stroke="{t}" stroke-width="2" style="animation-delay:.2s"/>
+      <path class="mx lnk" d="M6 0H9" stroke="{t}" stroke-width="2" style="animation-delay:.55s"/>""",
+}
+
+
 def focus():
     W, H = 1000, 196
     m, g = 0, 16
@@ -284,7 +327,7 @@ def focus():
     ch = H - 24
     css = [css_common(H), """
       @keyframes orbit { to { transform: rotate(360deg); } }
-      .orb { animation: orbit 14s linear infinite; transform-origin: 0 0; }"""]
+      .orb { animation: orbit 14s linear infinite; transform-origin: 0 0; }""", MICRO_CSS]
     cards = []
     for i, (title, sub, icon) in enumerate(FOCUS):
         x = m + i * (cw + g)
@@ -302,6 +345,7 @@ def focus():
       <circle r="27" stroke="{BORDER}" stroke-width="1.5"/>
       <g class="orb" style="animation-delay:-{i * 3}s"><circle cx="27" cy="0" r="2.4" fill="{TEXT}" stroke="none"/></g>
       {ICONS[icon].format(a=ACCENT)}
+      {MICRO[icon].format(a=ACCENT, t=TEXT)}
     </g>
     <text x="{x + 88}" y="{y + 84}" font-size="21" font-weight="700" fill="{TEXT}">{esc(title)}</text>
     <text x="{x + 24}" y="{y + 130}" font-size="14" fill="{SUBTLE}">{esc(sub)}</text>
@@ -313,7 +357,7 @@ def focus():
     return f"""{svg_open(W, H, "Currently exploring", "Four focus areas: " + "; ".join(f"{t} — {s}" for t, s, _ in FOCUS) + ".")}
   <defs>
     {defs_common()}
-    <style>{"".join(css)}{reduced_motion(".seek { transform: translateX(0); }")}
+    <style>{"".join(css)}{reduced_motion(".seek { transform: translateX(0); } .orb { display: none; }")}
     </style>
   </defs>{"".join(cards)}
 </svg>
@@ -361,6 +405,65 @@ def stack():
   {frame(W, H)}
   <text x="{pad}" y="44" font-size="15" xml:space="preserve"><tspan fill="{ACCENT}">$ </tspan><tspan fill="{TEXT}">ls ~/stack --group-by=function</tspan><tspan fill="{MUTED}">   # {total} tools · {len(STACK)} domains</tspan></text>{"".join(rows)}
   {overlay(W, H)}
+</svg>
+"""
+
+
+# ───────────────────────────── CREDENTIAL TILES ─────────────────────────────
+# One small tile per credential, placed inside the existing credentials table.
+# Separate files so each can have its own stagger and its own link in the README.
+CERTS = [  # (file slug, glyph) — order matches the README table
+    ("aws-security", "cloud"), ("aws-sa-pro", "cloud"), ("aws-devops-pro", "cloud"),
+    ("cks", "wheel"), ("cka", "wheel"), ("kcna", "wheel"),
+    ("isc2-cc", "shield"), ("csm", "loop"), ("cspo", "loop"),
+]
+
+
+def _wheel():
+    spokes = "".join(
+        f"M{12 + 3.2 * math.cos(math.radians(a)):.2f} {12 + 3.2 * math.sin(math.radians(a)):.2f}"
+        f"L{12 + 8.6 * math.cos(math.radians(a)):.2f} {12 + 8.6 * math.sin(math.radians(a)):.2f}"
+        for a in range(-90, 270, 360 // 7))
+    hept = "M" + " L".join(
+        f"{12 + 10.4 * math.cos(math.radians(a)):.2f} {12 + 10.4 * math.sin(math.radians(a)):.2f}"
+        for a in range(-90, 270, 360 // 7)) + "Z"
+    return [hept, spokes, "M15.2 12a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0"]
+
+
+GLYPHS = {
+    "cloud": ["M6.5 19a4.5 4.5 0 0 1-.42-8.98A6 6 0 0 1 17.7 8.6 4.5 4.5 0 0 1 18 19H6.5z"],
+    "wheel": _wheel(),
+    "shield": ["M12 2l8 3.2V11c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5.2z", "M12 7v9M8 11.5h8"],
+    "loop": ["M19 12a7 7 0 1 1-2.05-4.95", "M17.2 3.2v4.2H13"],
+}
+
+
+def cert_tile(i, glyph):
+    d = .15 + i * .12
+    paths = "".join(
+        f'<path class="draw" pathLength="100" style="animation-delay:{d + k * .15:.2f}s" d="{p}"/>'
+        for k, p in enumerate(GLYPHS[glyph]))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="verified credential">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{BG}"/><stop offset="1" stop-color="{PANEL}"/></linearGradient>
+    <style>
+      @keyframes draw {{ from {{ stroke-dashoffset: 100; }} to {{ stroke-dashoffset: 0; }} }}
+      .draw {{ stroke-dasharray: 100; animation: draw .8s cubic-bezier(.6,0,.2,1) both; }}
+      @keyframes pop {{ 0% {{ transform: scale(0); }} 70% {{ transform: scale(1.18); }} 100% {{ transform: scale(1); }} }}
+      .badge {{ transform-box: fill-box; transform-origin: center; animation: pop .45s cubic-bezier(.3,1.4,.5,1) {d + .75:.2f}s both; }}
+      .tick {{ animation-delay: {d + 1.0:.2f}s; animation-duration: .35s; }}
+      @keyframes glint {{ 0%, 80%, 100% {{ opacity: 0; }} 88% {{ opacity: .55; }} }}
+      .glint {{ animation: glint 6s ease-in-out {d + 1.6:.2f}s infinite; opacity: 0; }}
+      @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="54" height="54" rx="13" fill="url(#bg)" stroke="{BORDER}" stroke-width="1.5"/>
+  <rect class="glint" x="1" y="1" width="54" height="54" rx="13" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>
+  <g transform="translate(13 12) scale(1.15)" fill="none" stroke="{ACCENT}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{paths}</g>
+  <g class="badge">
+    <circle cx="44" cy="44" r="9" fill="{ACCENT}" stroke="{BG}" stroke-width="2.5"/>
+    <path class="draw tick" pathLength="100" d="M40 44.2l2.8 2.8 5.2-5.6" fill="none" stroke="{BG}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
 """
 
@@ -433,3 +536,5 @@ if __name__ == "__main__":
     write(BANNER, "footer.svg", footer())
     write(IMGS, "focus.svg", focus())
     write(IMGS, "stack.svg", stack())
+    for i, (slug, glyph) in enumerate(CERTS):
+        write(os.path.join(IMGS, "certs"), f"{slug}.svg", cert_tile(i, glyph))

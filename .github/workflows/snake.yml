@@ -1,18 +1,20 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  Profile assets: builds the live (data-driven) images for README.md and
-#  publishes them to the `output` branch:
-#     stats.svg            phosphor stats card (src/scripts/build_stats.py)
-#     snake-phosphor.svg   contribution snake, phosphor palette
-#     snake.svg / snake-dark.svg   stock palettes (kept for old links)
+#  publishes them to the `output` branch. Every card also has a -light twin.
+#     stats.svg, heatmap.svg   src/scripts/build_stats.py
+#     writing-N.svg            src/scripts/build_writing.py (latest Medium posts);
+#                              the README block linking them is committed back
+#                              to master only when the posts change
+#     snake-phosphor.svg       contribution snake (snake.svg / snake-dark.svg too)
 #
-#  Static panels live on master and are rebuilt locally with
-#  python src/scripts/build_static.py:
-#     src/banner/hero.svg, src/banner/footer.svg, src/imgs/focus.svg, src/imgs/stack.svg
+#  Static panels live on master; rebuild them locally after editing the data:
+#     python src/scripts/build_static.py
+#     → src/banner/{hero,footer}.svg, src/imgs/{focus,stack}.svg, src/imgs/certs/*.svg
 #
 #  Optional: add a classic PAT with `read:user` as repo secret STATS_TOKEN to
 #  include private contributions in the stats card.
 # ─────────────────────────────────────────────────────────────────────────────
-name: Profile assets (snake + stats)
+name: Profile assets (stats, heatmap, writing, snake)
 
 on:
   schedule:
@@ -35,11 +37,17 @@ jobs:
 
       # Runs first: if the API call fails the job stops before deploying,
       # so the last good images stay on the `output` branch.
-      - name: Build stats card
+      - name: Build stats + heatmap cards
         env:
           GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           EXCLUDE_LANGS: ""        # e.g. "HTML,Jupyter Notebook"
-        run: python3 src/scripts/build_stats.py --user "${{ github.repository_owner }}" --out dist/stats.svg
+        run: python3 src/scripts/build_stats.py --user "${{ github.repository_owner }}" --out-dir dist
+
+      # Never fails: falls back to a "read on Medium" card if the feed is unreachable.
+      - name: Build writing cards (Medium)
+        run: >-
+          python3 src/scripts/build_writing.py --out-dir dist --readme README.md
+          --raw "https://raw.githubusercontent.com/${{ github.repository }}/output"
 
       - name: Build contribution snake
         uses: Platane/snk/svg-only@v3
@@ -58,3 +66,14 @@ jobs:
           jekyll: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pushes made with GITHUB_TOKEN don't start new workflow runs, so this can't loop.
+      - name: Commit refreshed writing links
+        run: |
+          if git diff --quiet -- README.md; then echo "README unchanged"; exit 0; fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: refresh latest Medium posts"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

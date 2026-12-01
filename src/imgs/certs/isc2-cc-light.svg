@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="verified credential">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6F8FA"/></linearGradient>
+    <style>
+      @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+      .draw { stroke-dasharray: 100; animation: draw .8s cubic-bezier(.6,0,.2,1) both; }
+      @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+      .badge { transform-box: fill-box; transform-origin: center; animation: pop .45s cubic-bezier(.3,1.4,.5,1) 1.62s both; }
+      .tick { animation-delay: 1.87s; animation-duration: .35s; }
+      @keyframes glint { 0%, 80%, 100% { opacity: 0; } 88% { opacity: .55; } }
+      .glint { animation: glint 6s ease-in-out 2.47s infinite; opacity: 0; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="54" height="54" rx="13" fill="url(#bg)" stroke="#D0D7DE" stroke-width="1.5"/>
+  <rect class="glint" x="1" y="1" width="54" height="54" rx="13" fill="none" stroke="#0B8A47" stroke-width="1.5"/>
+  <g transform="translate(13 12) scale(1.15)" fill="none" stroke="#0B8A47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="100" style="animation-delay:0.87s" d="M12 2l8 3.2V11c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5.2z"/><path class="draw" pathLength="100" style="animation-delay:1.02s" d="M12 7v9M8 11.5h8"/></g>
+  <g class="badge">
+    <circle cx="44" cy="44" r="9" fill="#0B8A47" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path class="draw tick" pathLength="100" d="M40 44.2l2.8 2.8 5.2-5.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

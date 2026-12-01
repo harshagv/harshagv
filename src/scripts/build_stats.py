@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Render a phosphor-themed, animated GitHub stats card from the GraphQL API.
 
-    GITHUB_TOKEN=... python src/scripts/build_stats.py --user harshagv --out dist/stats.svg
-    python src/scripts/build_stats.py --sample --out /tmp/stats.svg    # offline preview
+    GITHUB_TOKEN=... python src/scripts/build_stats.py --user harshagv --out-dir dist
+    python src/scripts/build_stats.py --sample --out-dir /tmp/prev    # offline preview
+
+Writes stats.svg + heatmap.svg, each with a -light.svg twin for GitHub's light theme.
 
 Runs inside the profile-assets workflow. Self-hosting this card replaces the
 third-party stats services, which are often rate-limited or down, and keeps the
@@ -24,7 +26,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 from theme import (ACCENT, BORDER, DIM, MONO, MUTED, PANEL, TEXT,  # noqa: E402
                    card_clip, css_common, defs_common, esc, frame, overlay,
-                   reduced_motion)
+                   reduced_motion, save_pair)
 
 QUERY = """
 query($login: String!, $cursor: String) {
@@ -127,6 +129,29 @@ def fmt(n):
     return f"{n / 1000:.1f}k" if n >= 10_000 else f"{n:,}"
 
 
+def odometer(uid, x, y, value, size, fill, delay, glow=False):
+    """Digits roll up like an odometer. Each digit is a 0-9-0-9 column that slides
+    into place; the resting position is the real value, so with reduced motion
+    (animation: none) the final number is what shows."""
+    cw, lh = size * .6, size * 1.2
+    cols, clip_w = [], cw * len(value) + 4
+    for i, ch in enumerate(value):
+        cx = x + i * cw
+        if not ch.isdigit():
+            cols.append(f'<text x="{cx:.1f}" y="{y}">{esc(ch)}</text>')
+            continue
+        d = int(ch)
+        stop = 10 + d
+        first_y = y - stop * lh
+        spans = "".join(f'<tspan x="{cx:.1f}" dy="{0 if k == 0 else lh:.1f}">{k % 10}</tspan>' for k in range(20))
+        dur = 1.1 + .25 * (len(value) - i)          # rightmost digits spin longest
+        cols.append(f'<text class="roll" style="--f:{stop * lh:.1f}px;animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s" '
+                    f'x="{cx:.1f}" y="{first_y:.1f}">{spans}</text>')
+    return f"""
+    <clipPath id="odo{uid}"><rect x="{x - 2}" y="{y - size * .88:.1f}" width="{clip_w:.1f}" height="{size * 1.06:.1f}"/></clipPath>
+    <g clip-path="url(#odo{uid})" font-size="{size}" font-weight="700" fill="{fill}"{' filter="url(#glow)"' if glow else ''}>{"".join(cols)}</g>"""
+
+
 def render(s, login):
     W, H = 1000, 424
     pad = 28
@@ -137,7 +162,9 @@ def render(s, login):
       @keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
       .spark { stroke-dasharray: 1000; animation: draw 2.4s cubic-bezier(.4,0,.2,1) .6s both; }
       @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: .9; transform: none; } }
-      .area { opacity: 0; animation: rise 1.2s ease-out 1.2s forwards; }"""]
+      .area { opacity: 0; animation: rise 1.2s ease-out 1.2s forwards; }
+      @keyframes roll { from { transform: translateY(var(--f)); } to { transform: none; } }
+      .roll { animation: roll 1.6s cubic-bezier(.15,.85,.25,1) both; }"""]
     parts = []
 
     # ── header ──
@@ -160,7 +187,7 @@ def render(s, login):
         v = fmt(val) if isinstance(val, int) else val
         parts.append(f"""
   <g class="fade" style="animation-delay:{.15 + i * .07:.2f}s">
-    <text x="{x}" y="{y + 30}" font-size="27" font-weight="700" fill="{col}"{' filter="url(#glow)"' if col == ACCENT else ''}>{esc(v)}</text>
+    {odometer(i, x, y + 30, v, 27, col, .3 + i * .08, col == ACCENT)}
     <text x="{x}" y="{y + 50}" font-size="12" fill="{MUTED}" letter-spacing="1.2">{esc(label)}</text>
   </g>""")
 
@@ -233,10 +260,100 @@ def render(s, login):
 """
 
 
+def render_heatmap(s, login):
+    """Contribution calendar in the card style: columns light up week by week,
+    then a scan line sweeps across every few seconds."""
+    W, pad = 1000, 28
+    cell, gap = 14, 3
+    step = cell + gap
+    x0, y0 = pad + 36, 88
+    days = s["days"][-371:]
+    cols, col = [], []
+    for date, count in days:
+        wd = (dt.date.fromisoformat(date).weekday() + 1) % 7      # 0 = Sunday, like GitHub
+        if wd == 0 and col:
+            cols.append(col)
+            col = []
+        col.append((date, count, wd))
+    if col:
+        cols.append(col)
+    cols = cols[-53:]
+    nz = sorted(c for _, c, _ in (d for c in cols for d in c) if c)
+    q = [nz[int(len(nz) * f)] for f in (.25, .5, .75)] if nz else [1, 2, 3]
+
+    def level(c):
+        return 0 if c == 0 else 1 + sum(c > t for t in q)
+
+    ops = {1: .28, 2: .52, 3: .76, 4: 1}
+    H = y0 + 7 * step + 62
+    total = sum(c for _, c, _ in (d for c in cols for d in c))
+    active = sum(1 for c in cols for _, n, _ in c if n)
+    best = max((d for c in cols for d in c), key=lambda d: d[1], default=("", 0, 0))
+    css = [css_common(H), f"""
+      @keyframes sweepX {{ 0% {{ transform: translateX(0); opacity: 0; }} 8% {{ opacity: 1; }} 70% {{ opacity: 1; }}
+                          78%, 100% {{ transform: translateX({len(cols) * step + 40}px); opacity: 0; }} }}
+      .sweep {{ opacity: 0; animation: sweepX 8s linear 2s infinite; }}"""]
+    out, months, last_m = [], [], None
+    for ci, c in enumerate(cols):
+        x = x0 + ci * step
+        m = dt.date.fromisoformat(c[0][0]).strftime("%b")
+        if m != last_m and c[0][0][8:10] <= "07" and ci < len(cols) - 2:
+            months.append(f'<text x="{x}" y="{y0 - 10}">{m.lower()}</text>')
+            last_m = m
+        elif last_m is None:
+            last_m = m
+        rects = "".join(
+            f'<rect x="{x}" y="{y0 + wd * step}" width="{cell}" height="{cell}" rx="3" '
+            + (f'fill="{DIM}" fill-opacity=".7"' if level(n) == 0 else f'fill="{ACCENT}" fill-opacity="{ops[level(n)]}"')
+            + '/>'
+            for date, n, wd in c)
+        out.append(f'<g class="fade" style="animation-delay:{.1 + ci * .022:.3f}s">{rects}</g>')
+    # mark the best day and today
+    marks = ""
+    for ci, c in enumerate(cols):
+        for date, n, wd in c:
+            if date == best[0] and n:
+                marks += (f'<rect class="pulse" x="{x0 + ci * step - 2}" y="{y0 + wd * step - 2}" width="{cell + 4}" height="{cell + 4}" '
+                          f'rx="4" fill="none" stroke="{TEXT}" stroke-width="1.5"/>')
+    lx = W - pad - 5 * (cell + 4) - 70
+    legend = "".join(
+        f'<rect x="{lx + 40 + k * (cell + 4)}" y="{H - 40}" width="{cell}" height="{cell}" rx="3" '
+        + (f'fill="{DIM}" fill-opacity=".7"/>' if k == 0 else f'fill="{ACCENT}" fill-opacity="{ops[k]}"/>')
+        for k in range(5))
+    best_txt = (f"best day {best[1]} on {dt.date.fromisoformat(best[0]).strftime('%b %d').lower()}"
+                if best[1] else "no contributions yet")
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d" font-family="{MONO}">
+  <title id="t">Contribution heatmap — {esc(login)}</title>
+  <desc id="d">{total} contributions in the last 12 months across {active} active days; {esc(best_txt)}.</desc>
+  <defs>
+    {defs_common()}
+    {card_clip(W, H)}
+    <linearGradient id="sweepFill" x1="0" x2="1"><stop stop-color="{ACCENT}" stop-opacity="0"/><stop offset=".5" stop-color="{ACCENT}" stop-opacity=".22"/><stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></linearGradient>
+    <style>{"".join(css)}{reduced_motion(".sweep { display: none; }")}
+    </style>
+  </defs>
+  {frame(W, H)}
+  <text x="{pad}" y="44" font-size="15" xml:space="preserve"><tspan fill="{ACCENT}">$ </tspan><tspan fill="{TEXT}">gh contributions {esc(login)} --heatmap</tspan></text>
+  <text x="{W - pad}" y="44" font-size="13" fill="{MUTED}" text-anchor="end" letter-spacing="1"><tspan fill="{ACCENT}" font-weight="700">{total:,}</tspan> contributions · last 12 months</text>
+  <g font-size="11" fill="{MUTED}" letter-spacing="1">{"".join(months)}
+    <text x="{pad}" y="{y0 + 1 * step + 11}">mon</text><text x="{pad}" y="{y0 + 3 * step + 11}">wed</text><text x="{pad}" y="{y0 + 5 * step + 11}">fri</text>
+  </g>
+  {"".join(out)}
+  {marks}
+  <rect class="sweep" x="{x0 - 40}" y="{y0 - 4}" width="40" height="{7 * step + 4}" fill="url(#sweepFill)"/>
+  <text class="fade" style="animation-delay:1.4s" x="{pad}" y="{H - 29}" font-size="12" fill="{MUTED}" letter-spacing="1">{active} active days · {esc(best_txt)}</text>
+  <g class="fade" style="animation-delay:1.4s" font-size="11" fill="{MUTED}">
+    <text x="{lx}" y="{H - 29}">less</text>{legend}<text x="{lx + 40 + 5 * (cell + 4) + 4}" y="{H - 29}">more</text>
+  </g>
+  {overlay(W, H, beam=False)}
+</svg>
+"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", default=os.environ.get("GITHUB_REPOSITORY_OWNER", "harshagv"))
-    ap.add_argument("--out", default="dist/stats.svg")
+    ap.add_argument("--out-dir", default="dist")
     ap.add_argument("--sample", action="store_true", help="render with fake data (no network)")
     a = ap.parse_args()
     if a.sample:
@@ -246,10 +363,8 @@ def main():
         if not token:
             raise SystemExit("GITHUB_TOKEN is not set")
         stats = fetch(a.user, token)
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        f.write(render(stats, a.user))
-    print(f"wrote {a.out}")
+    save_pair(os.path.join(a.out_dir, "stats.svg"), render(stats, a.user))
+    save_pair(os.path.join(a.out_dir, "heatmap.svg"), render_heatmap(stats, a.user))
 
 
 if __name__ == "__main__":
