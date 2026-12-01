@@ -1,8 +1,8 @@
 <!--
 ================================================================================
-  README — harshagv · Cloud Cyber Enigma v3.1
-  Palette   #050B12 → #090D1E bg · #39FF88 → #00D9FF → #7C5CFF accent sweep
-            #F8FAFC text · #A4B4C4 subtle · #64748B muted   (src/scripts/theme.py)
+  README — harshagv · Cloud Cyber Enigma v3.2
+  Palette   #050B12 → #07131A → #090D1E navy canvas · #39FF88 green accent
+            #F8FAFC white text · #A4B4C4 subtle · #64748B muted   (src/scripts/theme.py)
   Static    src/banner/{hero,footer}.svg · src/imgs/{focus,stack}.svg
             ← python src/scripts/build_static.py
   Live      stats.svg + snake-phosphor.svg on the `output` branch
@@ -73,4 +73,6 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
   <img width="100%" alt="Contribution graph being eaten by a snake" src="https://raw.githubusercontent.com/harshagv/harshagv/output/snake.svg" />
 </picture>
 
-<img src="src/banner/footer.svg" width="100%" alt="$ exit — thanks for stopping by · v3.1" />
+<a href="https://harshagv.me">
+  <img src="src/banner/footer.svg" width="100%" alt="Harsha G V / Cloud &amp; Cybersecurity. Thanks for stopping by. Let's secure what's next. Cloud security · DevSecOps · AppSec · AI security. Cloud. Cyber. Enigma." />
+</a>

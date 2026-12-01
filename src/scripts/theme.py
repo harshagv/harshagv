@@ -1,5 +1,7 @@
-"""Shared palette + helpers for the profile assets ("Cloud Cyber Enigma" palette,
-taken from src/imgs/harsha_gv_github_hero.svg).
+"""Shared palette + helpers for the profile assets.
+
+"Cloud Cyber Enigma" palette, matched to src/imgs/harsha_gv_github_hero.svg as it
+renders: navy canvas, white headline text, one neon green accent, slate labels.
 
 Every SVG in this repo is built from these values so the README reads as one
 system. Change a colour here, re-run the build scripts, and everything follows.
@@ -12,17 +14,15 @@ BG_END = "#090D1E"    # canvas gradient end
 PANEL = "#081520"     # terminal window / card body
 BORDER = "#1C2733"    # hairlines (≈ white at 9% on the canvas)
 GRID = "#8BA3B5"      # grid tint (used at very low opacity)
-ACCENT = "#39FF88"    # neon green — gradient start
-CYAN = "#00D9FF"      # cyan — gradient middle
-VIOLET = "#7C5CFF"    # violet — gradient end
-TEXT = "#F8FAFC"      # primary text
-SUBTLE = "#A4B4C4"    # secondary text
+ACCENT = "#39FF88"    # neon green — the only accent colour
+TEXT = "#F8FAFC"      # white headline / primary text
+SUBTLE = "#A4B4C4"    # secondary text (role tags)
 MUTED = "#64748B"     # labels, captions
 DIM = "#1E293B"       # empty bars / tracks
-
-# fill="url(#accent)" / stroke="url(#accent)" paints the signature green→cyan→violet sweep
+HAZE = "#00D9FF"      # only inside soft glows at ≤6% opacity, as in the original
 
 # System fonts only: SVGs loaded through <img> on GitHub cannot fetch web fonts.
+SANS = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 MONO = ("ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, "
         "'Liberation Mono', 'DejaVu Sans Mono', monospace")
 
@@ -50,13 +50,13 @@ def defs_common() -> str:
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{BG}"/><stop offset=".55" stop-color="{BG_MID}"/><stop offset="1" stop-color="{BG_END}"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="{ACCENT}"/><stop offset=".48" stop-color="{CYAN}"/><stop offset="1" stop-color="{VIOLET}"/>
-    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="{ACCENT}" stop-opacity=".16"/><stop offset=".55" stop-color="{HAZE}" stop-opacity=".06"/><stop offset="1" stop-color="{HAZE}" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{CYAN}" stop-opacity="0"/>
-      <stop offset=".5" stop-color="{CYAN}" stop-opacity=".06"/>
-      <stop offset="1" stop-color="{CYAN}" stop-opacity="0"/>
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/>
+      <stop offset=".5" stop-color="{ACCENT}" stop-opacity=".05"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </linearGradient>
     <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="3" result="b"/>
