@@ -1,36 +1,60 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  Contribution Snake — generates snake.svg + snake-dark.svg every 12 hours.
-#  Output branch: `output`. README references via raw.githubusercontent URLs.
-#  Drop at:  .github/workflows/snake.yml
+#  Profile assets: builds the live (data-driven) images for README.md and
+#  publishes them to the `output` branch:
+#     stats.svg            phosphor stats card (src/scripts/build_stats.py)
+#     snake-phosphor.svg   contribution snake, phosphor palette
+#     snake.svg / snake-dark.svg   stock palettes (kept for old links)
+#
+#  Static panels live on master and are rebuilt locally with
+#  python src/scripts/build_static.py:
+#     src/banner/hero.svg, src/banner/footer.svg, src/imgs/focus.svg, src/imgs/stack.svg
+#
+#  Optional: add a classic PAT with `read:user` as repo secret STATS_TOKEN to
+#  include private contributions in the stats card.
 # ─────────────────────────────────────────────────────────────────────────────
-name: Generate Snake
+name: Profile assets (snake + stats)
 
 on:
   schedule:
-    - cron: "0 */12 * * *"   # twice daily
-  workflow_dispatch:         # manual trigger button in the Actions tab
+    - cron: "17 */6 * * *"      # every 6 hours (off the :00 rush)
+  workflow_dispatch:            # "Run workflow" button in the Actions tab
   push:
-    branches: [ master, main ]
+    branches: [master, main]
+
+concurrency:
+  group: profile-assets
+  cancel-in-progress: true
 
 jobs:
-  generate:
+  build:
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    runs-on: ubuntu-latest
     steps:
-      - name: Generate snake SVGs
+      - uses: actions/checkout@v4
+
+      # Runs first: if the API call fails the job stops before deploying,
+      # so the last good images stay on the `output` branch.
+      - name: Build stats card
+        env:
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          EXCLUDE_LANGS: ""        # e.g. "HTML,Jupyter Notebook"
+        run: python3 src/scripts/build_stats.py --user "${{ github.repository_owner }}" --out dist/stats.svg
+
+      - name: Build contribution snake
         uses: Platane/snk/svg-only@v3
         with:
-          github_user_name: harshagv
+          github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake.svg
             dist/snake-dark.svg?palette=github-dark
-            dist/snake-phosphor.svg?color_snake=%2352FFAA&color_dots=%231B2A23,%23B6F5D4,%237FDCFF,%2352FFAA,%23E8FFE8
+            dist/snake-phosphor.svg?color_snake=%2352FFAA&color_dots=%23161D19,%231F4D3A,%232E8B61,%2352FFAA,%23B6FFD9
 
-      - name: Push to `output` branch
+      - name: Publish to `output` branch
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
           build_dir: dist
+          jekyll: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
