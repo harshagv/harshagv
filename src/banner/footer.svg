@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="118" viewBox="0 0 1000 118" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace">
+  <title id="t">Thanks for stopping by</title>
+  <desc id="d">Footer: a heartbeat trace runs across the card; text reads exit, thanks for stopping by.</desc>
+  <defs>
+    
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#52FFAA" stroke-opacity=".045"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".28"/>
+    </pattern>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52FFAA" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#52FFAA" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#52FFAA" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fadeEdge"><rect width="1000" height="118" fill="url(#edge)"/></mask>
+    <clipPath id="card"><rect width="1000" height="118" rx="18"/></clipPath>
+    <style>
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @keyframes fade   { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes blink  { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes beam   { from { transform: translateY(-160px); } to { transform: translateY(138px); } }
+      @keyframes pulse  { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+      @keyframes spin   { to { transform: rotate(360deg); } }
+      .fade   { opacity: 0; animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) forwards; }
+      .cursor { animation: blink 1.05s steps(1) infinite; }
+      .beam   { animation: beam 7s linear infinite; }
+      .pulse  { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes trace { from { stroke-dashoffset: 140; } to { stroke-dashoffset: -1000; } }
+      .trace { stroke-dasharray: 140 1000; animation: trace 5s linear infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; }
+        .fade { opacity: 1 !important; }
+        .beam { display: none; }
+        .trace { stroke-dasharray: none; stroke-opacity: .35; }
+      }
+    </style>
+  </defs>
+  
+  <rect width="1000" height="118" rx="18" fill="#06080A"/>
+  <rect width="1000" height="118" rx="18" fill="url(#grid)"/>
+  <g mask="url(#fadeEdge)">
+    <path d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="#6B8F7E" stroke-opacity=".45" stroke-width="1.5"/>
+    <path class="trace" pathLength="1000" d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="#52FFAA" stroke-width="2" filter="url(#glow)"/>
+  </g>
+  <text x="500.0" y="40" font-size="15" text-anchor="middle" xml:space="preserve"><tspan fill="#52FFAA">$ </tspan><tspan fill="#D8F3DC">exit</tspan><tspan fill="#6B8F7E">  // thanks for stopping by · v3.0</tspan><tspan class="cursor" fill="#52FFAA"> █</tspan></text>
+  
+  <g clip-path="url(#card)" pointer-events="none">
+    
+    <rect width="1000" height="118" fill="url(#scan)" opacity=".55"/>
+  </g>
+  <rect x=".75" y=".75" width="998.5" height="116.5" rx="18" fill="none" stroke="#1B2A23" stroke-width="1.5"/>
+</svg>
