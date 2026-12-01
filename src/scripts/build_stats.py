@@ -22,7 +22,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from theme import (ACCENT, BORDER, CYAN, DIM, MONO, MUTED, PANEL, TEXT,  # noqa: E402
+from theme import (ACCENT, BORDER, CYAN, DIM, MONO, MUTED, PANEL, TEXT, VIOLET,  # noqa: E402
                    card_clip, css_common, defs_common, esc, frame, overlay,
                    reduced_motion)
 
@@ -150,7 +150,7 @@ def render(s, login):
     metrics = [
         ("contributions", s["contributions"], ACCENT), ("commits", s["commits"], TEXT), ("pull requests", s["prs"], TEXT),
         ("code reviews", s["reviews"], TEXT), ("issues", s["issues"], TEXT), ("public repos", s["repos"], TEXT),
-        ("stars earned", s["stars"], CYAN), ("current streak", f"{cur}d", ACCENT), ("longest streak", f"{longest}d", TEXT),
+        ("stars earned", s["stars"], VIOLET), ("current streak", f"{cur}d", ACCENT), ("longest streak", f"{longest}d", TEXT),
     ]
     gx, gy, cw, rh = pad, 76, 168, 64
     parts.append(f'\n  <rect x="{pad - 8}" y="{gy - 10}" width="{3 * cw + 4}" height="{3 * rh + 10}" rx="12" fill="{PANEL}" stroke="{BORDER}"/>')
@@ -177,7 +177,7 @@ def render(s, login):
         y = gy + 34 + i * 29
         pct = 100 * size / total
         w = max(3, bar_w * size / top[0][1])
-        col = ACCENT if i % 2 == 0 else CYAN
+        col = (ACCENT, CYAN, VIOLET)[i % 3]
         parts.append(f"""
   <g class="fade" style="animation-delay:{.3 + i * .08:.2f}s">
     <text x="{lx}" y="{y + 10}" font-size="14" fill="{TEXT}">{esc(name[:14])}</text>
@@ -204,7 +204,7 @@ def render(s, login):
   <text class="fade" style="animation-delay:.5s" x="{pad}" y="{sy - 20}" font-size="12" fill="{CYAN}" letter-spacing="2" font-weight="700">ACTIVITY <tspan fill="{MUTED}" font-weight="400">· contributions per week, last 52 weeks</tspan></text>
   <path d="M{sx} {sy + sh}H{sx + sw}" stroke="{BORDER}"/>
   <path class="area" d="{area}" fill="url(#areaFill)"/>
-  <path class="spark" pathLength="1000" d="{line}" fill="none" stroke="{ACCENT}" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
+  <path class="spark" pathLength="1000" d="{line}" fill="none" stroke="url(#accentU)" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
   <g class="fade" style="animation-delay:2.6s">
     <circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{ACCENT}"/>
     <circle class="pulse" cx="{px:.1f}" cy="{py:.1f}" r="9" fill="none" stroke="{ACCENT}"/>
@@ -221,8 +221,9 @@ def render(s, login):
   <defs>
     {defs_common()}
     {card_clip(W, H)}
+    <linearGradient id="accentU" x1="{pad}" y1="0" x2="{W - pad}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="{ACCENT}"/><stop offset=".48" stop-color="{CYAN}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
     <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{ACCENT}" stop-opacity=".28"/><stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
+      <stop offset="0" stop-color="{CYAN}" stop-opacity=".22"/><stop offset="1" stop-color="{VIOLET}" stop-opacity="0"/>
     </linearGradient>
     <style>{"".join(css)}{reduced_motion(".area { opacity: .9; }")}
     </style>

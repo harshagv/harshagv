@@ -4,15 +4,21 @@
   <defs>
     
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#52FFAA" stroke-opacity=".045"/>
+      <path d="M32 0H0V32" fill="none" stroke="#8BA3B5" stroke-opacity=".065"/>
     </pattern>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="1" fill="#000" fill-opacity=".28"/>
     </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#050B12"/><stop offset=".55" stop-color="#07131A"/><stop offset="1" stop-color="#090D1E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#39FF88"/><stop offset=".48" stop-color="#00D9FF"/><stop offset="1" stop-color="#7C5CFF"/>
+    </linearGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#52FFAA" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#52FFAA" stop-opacity=".07"/>
-      <stop offset="1" stop-color="#52FFAA" stop-opacity="0"/>
+      <stop offset="0" stop-color="#00D9FF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#00D9FF" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#00D9FF" stop-opacity="0"/>
     </linearGradient>
     <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="3" result="b"/>
@@ -23,6 +29,7 @@
     </filter>
     <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <mask id="fadeEdge"><rect width="1000" height="118" fill="url(#edge)"/></mask>
+    <linearGradient id="accentU" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#39FF88"/><stop offset=".48" stop-color="#00D9FF"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient>
     <clipPath id="card"><rect width="1000" height="118" rx="18"/></clipPath>
     <style>
       @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -46,17 +53,17 @@
     </style>
   </defs>
   
-  <rect width="1000" height="118" rx="18" fill="#06080A"/>
+  <rect width="1000" height="118" rx="18" fill="url(#bg)"/>
   <rect width="1000" height="118" rx="18" fill="url(#grid)"/>
   <g mask="url(#fadeEdge)">
-    <path d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="#6B8F7E" stroke-opacity=".45" stroke-width="1.5"/>
-    <path class="trace" pathLength="1000" d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="#52FFAA" stroke-width="2" filter="url(#glow)"/>
+    <path d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="#64748B" stroke-opacity=".45" stroke-width="1.5"/>
+    <path class="trace" pathLength="1000" d="M0 84 L40 84 L80 84 L120 84 L120 84 L130 80 L136 84 L142 84 L147 94 L153 54 L160 100 L166 84 L180 78 L190 84 L340 84 L340 84 L350 80 L356 84 L362 84 L367 94 L373 54 L380 100 L386 84 L400 78 L410 84 L560 84 L560 84 L570 80 L576 84 L582 84 L587 94 L593 54 L600 100 L606 84 L620 78 L630 84 L780 84 L780 84 L790 80 L796 84 L802 84 L807 94 L813 54 L820 100 L826 84 L840 78 L850 84 L1000 84" fill="none" stroke="url(#accentU)" stroke-width="2" filter="url(#glow)"/>
   </g>
-  <text x="500.0" y="40" font-size="15" text-anchor="middle" xml:space="preserve"><tspan fill="#52FFAA">$ </tspan><tspan fill="#D8F3DC">exit</tspan><tspan fill="#6B8F7E">  // thanks for stopping by · v3.0</tspan><tspan class="cursor" fill="#52FFAA"> █</tspan></text>
+  <text x="500.0" y="40" font-size="15" text-anchor="middle" xml:space="preserve"><tspan fill="#39FF88">$ </tspan><tspan fill="#F8FAFC">exit</tspan><tspan fill="#64748B">  // thanks for stopping by · v3.1</tspan><tspan class="cursor" fill="#39FF88"> █</tspan></text>
   
   <g clip-path="url(#card)" pointer-events="none">
     
     <rect width="1000" height="118" fill="url(#scan)" opacity=".55"/>
   </g>
-  <rect x=".75" y=".75" width="998.5" height="116.5" rx="18" fill="none" stroke="#1B2A23" stroke-width="1.5"/>
+  <rect x=".75" y=".75" width="998.5" height="116.5" rx="18" fill="none" stroke="#1C2733" stroke-width="1.5"/>
 </svg>

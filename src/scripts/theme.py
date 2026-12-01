@@ -1,19 +1,26 @@
-"""Shared palette + helpers for the Terminal Phosphor profile assets.
+"""Shared palette + helpers for the profile assets ("Cloud Cyber Enigma" palette,
+taken from src/imgs/harsha_gv_github_hero.svg).
 
 Every SVG in this repo is built from these values so the README reads as one
 system. Change a colour here, re-run the build scripts, and everything follows.
 """
 from xml.sax.saxutils import escape
 
-BG = "#06080A"        # canvas
-PANEL = "#0A0F0D"     # terminal window body
-BORDER = "#1B2A23"    # hairlines, window chrome
-GRID = "#52FFAA"      # grid / scanline tint (used at very low opacity)
-ACCENT = "#52FFAA"    # phosphor green
-CYAN = "#7FDCFF"      # secondary accent
-TEXT = "#D8F3DC"      # primary text
-MUTED = "#6B8F7E"     # secondary text
-DIM = "#2A3D33"       # tertiary lines / empty bars
+BG = "#050B12"        # canvas (gradient start)
+BG_MID = "#07131A"    # canvas gradient middle
+BG_END = "#090D1E"    # canvas gradient end
+PANEL = "#081520"     # terminal window / card body
+BORDER = "#1C2733"    # hairlines (≈ white at 9% on the canvas)
+GRID = "#8BA3B5"      # grid tint (used at very low opacity)
+ACCENT = "#39FF88"    # neon green — gradient start
+CYAN = "#00D9FF"      # cyan — gradient middle
+VIOLET = "#7C5CFF"    # violet — gradient end
+TEXT = "#F8FAFC"      # primary text
+SUBTLE = "#A4B4C4"    # secondary text
+MUTED = "#64748B"     # labels, captions
+DIM = "#1E293B"       # empty bars / tracks
+
+# fill="url(#accent)" / stroke="url(#accent)" paints the signature green→cyan→violet sweep
 
 # System fonts only: SVGs loaded through <img> on GitHub cannot fetch web fonts.
 MONO = ("ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, "
@@ -35,15 +42,21 @@ def defs_common() -> str:
     """Grid, scanline pattern and phosphor glow shared by every card."""
     return f"""
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="{GRID}" stroke-opacity=".045"/>
+      <path d="M32 0H0V32" fill="none" stroke="{GRID}" stroke-opacity=".065"/>
     </pattern>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="1" fill="#000" fill-opacity=".28"/>
     </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="{BG}"/><stop offset=".55" stop-color="{BG_MID}"/><stop offset="1" stop-color="{BG_END}"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="{ACCENT}"/><stop offset=".48" stop-color="{CYAN}"/><stop offset="1" stop-color="{VIOLET}"/>
+    </linearGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/>
-      <stop offset=".5" stop-color="{ACCENT}" stop-opacity=".07"/>
-      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
+      <stop offset="0" stop-color="{CYAN}" stop-opacity="0"/>
+      <stop offset=".5" stop-color="{CYAN}" stop-opacity=".06"/>
+      <stop offset="1" stop-color="{CYAN}" stop-opacity="0"/>
     </linearGradient>
     <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="3" result="b"/>
@@ -82,7 +95,7 @@ def reduced_motion(extra: str = "") -> str:
 def frame(w: int, h: int, rx: int = 18) -> str:
     """Outer card: background, grid and hairline border."""
     return f"""
-  <rect width="{w}" height="{h}" rx="{rx}" fill="{BG}"/>
+  <rect width="{w}" height="{h}" rx="{rx}" fill="url(#bg)"/>
   <rect width="{w}" height="{h}" rx="{rx}" fill="url(#grid)"/>"""
 
 

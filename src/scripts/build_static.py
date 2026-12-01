@@ -12,7 +12,7 @@ through an <img> tag. JavaScript and web fonts are stripped there, so neither is
 import math
 import os
 
-from theme import (ACCENT, BG, BORDER, CYAN, DIM, MONO, MUTED, PANEL, TEXT,
+from theme import (ACCENT, BG, BORDER, CYAN, DIM, MONO, MUTED, PANEL, SUBTLE, TEXT, VIOLET,
                    card_clip, css_common, defs_common, esc, frame, overlay,
                    reduced_motion, text_w)
 
@@ -54,7 +54,7 @@ STACK = [  # grouped by function, not alphabet
 ]
 
 FOOTER_TEXT = "thanks for stopping by"
-VERSION = "v3.0"
+VERSION = "v3.1"
 
 
 # ───────────────────────────── helpers ─────────────────────────────
@@ -142,9 +142,9 @@ def hero():
       .gB {{ animation: glitchB 7s steps(1) 4s infinite; opacity: 0; }}""")
     lines.append(f"""
     <g class="fade" style="animation-delay:1.15s">
-      <text x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{ACCENT}" filter="url(#glow)" letter-spacing="-1">{esc(NAME)}</text>
+      <text x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="url(#accent)" filter="url(#glow)" letter-spacing="-1">{esc(NAME)}</text>
       <text class="gA" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{CYAN}" letter-spacing="-1">{esc(NAME)}</text>
-      <text class="gB" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="#FF5F8A" fill-opacity=".7" letter-spacing="-1">{esc(NAME)}</text>
+      <text class="gB" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{VIOLET}" fill-opacity=".8" letter-spacing="-1">{esc(NAME)}</text>
     </g>""")
     # 3 — cat role
     lines.append(t.line(tx, 220, 21, 1.8, .6, [("$ ", ACCENT, ""), ("cat ./role", TEXT, "")]))
@@ -175,7 +175,7 @@ def hero():
     lines.append("".join(role_svg))
     # 5 — tagline (comment style)
     lines.append(f"""
-    <text class="fade" style="animation-delay:3.4s" x="{tx}" y="306" font-size="19" xml:space="preserve"><tspan fill="{MUTED}"># </tspan><tspan fill="{TEXT}">{esc(TAGLINE[0])}</tspan><tspan fill="{ACCENT}">{esc(TAGLINE[1])}</tspan></text>""")
+    <text class="fade" style="animation-delay:3.4s" x="{tx}" y="306" font-size="19" xml:space="preserve"><tspan fill="{MUTED}"># </tspan><tspan fill="{TEXT}">{esc(TAGLINE[0])}</tspan><tspan fill="url(#accent)">{esc(TAGLINE[1])}</tspan></text>""")
     # 6 — posture scan with progress bar
     cmd = "./posture --scan "
     lines.append(t.line(tx, 352, 19, 4.0, .7, [("$ ", ACCENT, ""), (cmd, TEXT, "")], cover_w=230))
@@ -186,7 +186,7 @@ def hero():
     lines.append(f"""
     <g class="fade" style="animation-delay:4.8s">
       <rect x="{bx}" y="338" width="170" height="16" rx="3" fill="none" stroke="{DIM}" stroke-width="1.5"/>
-      <rect class="bar" x="{bx + 3}" y="341" width="164" height="10" rx="2" fill="{ACCENT}"/>
+      <rect class="bar" x="{bx + 3}" y="341" width="164" height="10" rx="2" fill="url(#accent)"/>
     </g>
     <text class="fade" style="animation-delay:6.6s" x="{bx + 186}" y="352" font-size="19" fill="{ACCENT}">hardened ✓</text>
     <rect style="opacity:0;animation:blink 1.05s steps(1) 6.6s infinite" x="{bx + 186 + text_w('hardened ✓ ', 19)}" y="336" width="10" height="20" fill="{ACCENT}"/>""")
@@ -201,7 +201,10 @@ def hero():
       @keyframes ring {{ from {{ r: 0; opacity: .5; }} to {{ r: {R}px; opacity: 0; }} }}
       .ring {{ animation: ring {period}s ease-out infinite; }}""")
     rings = "".join(f'<circle r="{R * f:.0f}" fill="none" stroke="{ACCENT}" stroke-opacity="{o}"/>'
-                    for f, o in [(1, .35), (.75, .18), (.5, .18), (.25, .18)])
+                    for f, o in [(.75, .2), (.5, .2), (.25, .2)]) + \
+        f'<circle r="{R}" fill="none" stroke="url(#accent)" stroke-width="2" stroke-opacity=".75"/>' + \
+        f'<circle r="{R + 18}" fill="none" stroke="{CYAN}" stroke-opacity=".1"/>'
+
     ticks = "".join(
         f'<path d="M{R * math.cos(math.radians(a)):.1f} {R * math.sin(math.radians(a)):.1f} '
         f'L{(R - (8 if a % 30 == 0 else 4)) * math.cos(math.radians(a)):.1f} '
@@ -217,18 +220,18 @@ def hero():
         op = .34 * (1 - i / n_sl) ** 1.6
         slices.append(f'<path d="M0 0L{p0[0]:.1f} {p0[1]:.1f}A{R} {R} 0 0 1 {p1[0]:.1f} {p1[1]:.1f}Z" fill="{ACCENT}" fill-opacity="{op:.3f}"/>')
     blips = []
-    for ang, rf in [(32, .62), (118, .82), (163, .4), (214, .7), (262, .5), (318, .86), (348, .3)]:
+    for bi, (ang, rf) in enumerate([(32, .62), (118, .82), (163, .4), (214, .7), (262, .5), (318, .86), (348, .3)]):
         bx_, by_ = R * rf * math.cos(math.radians(ang)), R * rf * math.sin(math.radians(ang))
         delay = ang / 360 * period - period
-        blips.append(f'<circle class="blip" style="animation-delay:{delay:.2f}s" cx="{bx_:.1f}" cy="{by_:.1f}" r="4" fill="{ACCENT}" filter="url(#glow)"/>')
+        blips.append(f'<circle class="blip" style="animation-delay:{delay:.2f}s" cx="{bx_:.1f}" cy="{by_:.1f}" r="4" fill="{(ACCENT, CYAN, VIOLET)[bi % 3]}" filter="url(#glow)"/>')
     lbl = RADAR_LABELS
     dg = round((R + 12) * .7071)
     body.append(f"""
   <g transform="translate({cx} {cy})">
-    <circle r="{R + 26}" fill="{ACCENT}" fill-opacity=".035" filter="url(#softglow)"/>
+    <circle r="{R + 40}" fill="url(#halo)"/>
     {rings}{ticks}
     <path d="M{-R} 0H{R}M0 {-R}V{R}" stroke="{ACCENT}" stroke-opacity=".14" stroke-dasharray="2 6"/>
-    <circle class="ring" r="0" fill="none" stroke="{CYAN}"/>
+    <circle class="ring" r="0" fill="none" stroke="{VIOLET}" stroke-opacity=".8"/>
     <g class="sweep">{"".join(slices)}<path d="M0 0H{R}" stroke="{ACCENT}" stroke-width="2" stroke-opacity=".9"/></g>
     {"".join(blips)}
     <g class="pulse">
@@ -250,6 +253,7 @@ def hero():
   <defs>
     {defs_common()}
     {card_clip(W, H, 20)}
+    <radialGradient id="halo"><stop stop-color="{ACCENT}" stop-opacity=".16"/><stop offset=".55" stop-color="{CYAN}" stop-opacity=".06"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>
     <clipPath id="win"><rect x="{wx}" y="{wy + 39}" width="{ww}" height="{wh - 40}" rx="12"/></clipPath>
     <style>{"".join(css)}
       {" ".join(t.css)}{reduced_motion(extra)}
@@ -293,19 +297,19 @@ def focus():
                    f"      .s{i} {{ animation: seek{i} 2.8s cubic-bezier(.45,0,.55,1) {i * .7:.1f}s infinite; }}")
         cards.append(f"""
   <g class="fade" style="animation-delay:{d:.2f}s">
-    <rect x="{x}" y="{y}" width="{cw:.1f}" height="{ch}" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.5"/>
+    <rect x="{x}" y="{y}" width="{cw:.1f}" height="{ch}" rx="14" fill="url(#bg)" stroke="{BORDER}" stroke-width="1.5"/>
     <text x="{x + 24}" y="{y + 32}" font-size="13" fill="{MUTED}" letter-spacing="2">0{i + 1}</text>
     <text x="{x + cw - 24:.1f}" y="{y + 32}" font-size="12" fill="{ACCENT}" text-anchor="end" letter-spacing="1"><tspan class="pulse" style="animation-delay:{i * .5}s">●</tspan> exploring</text>
     <g transform="translate({x + 46} {y + 76})" fill="none" stroke="{ACCENT}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
       <circle r="27" stroke="{BORDER}" stroke-width="1.5"/>
-      <g class="orb" style="animation-delay:-{i * 3}s"><circle cx="27" cy="0" r="2.4" fill="{CYAN}" stroke="none"/></g>
+      <g class="orb" style="animation-delay:-{i * 3}s"><circle cx="27" cy="0" r="2.4" fill="{VIOLET}" stroke="none"/></g>
       {ICONS[icon].format(a=ACCENT)}
     </g>
     <text x="{x + 88}" y="{y + 84}" font-size="21" font-weight="700" fill="{TEXT}">{esc(title)}</text>
-    <text x="{x + 24}" y="{y + 130}" font-size="14" fill="{MUTED}">{esc(sub)}</text>
+    <text x="{x + 24}" y="{y + 130}" font-size="14" fill="{SUBTLE}">{esc(sub)}</text>
     <svg x="{x + 24}" y="{y + ch - 24}" width="{track_w:.0f}" height="4" overflow="hidden">
       <rect width="100%" height="4" rx="2" fill="{DIM}"/>
-      <rect class="seek s{i}" width="60" height="4" rx="2" fill="{ACCENT}"/>
+      <rect class="seek s{i}" width="60" height="4" rx="2" fill="url(#accent)"/>
     </svg>
   </g>""")
     return f"""{svg_open(W, H, "Currently exploring", "Four focus areas: " + "; ".join(f"{t} — {s}" for t, s, _ in FOCUS) + ".")}
@@ -388,6 +392,7 @@ def footer():
     {defs_common()}
     <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <mask id="fadeEdge"><rect width="{W}" height="{H}" fill="url(#edge)"/></mask>
+    <linearGradient id="accentU" x1="0" y1="0" x2="{W}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="{ACCENT}"/><stop offset=".48" stop-color="{CYAN}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
     {card_clip(W, H)}
     <style>{css}{reduced_motion(".trace { stroke-dasharray: none; stroke-opacity: .35; }")}
     </style>
@@ -395,7 +400,7 @@ def footer():
   {frame(W, H)}
   <g mask="url(#fadeEdge)">
     <path d="{d}" fill="none" stroke="{MUTED}" stroke-opacity=".45" stroke-width="1.5"/>
-    <path class="trace" pathLength="1000" d="{d}" fill="none" stroke="{ACCENT}" stroke-width="2" filter="url(#glow)"/>
+    <path class="trace" pathLength="1000" d="{d}" fill="none" stroke="url(#accentU)" stroke-width="2" filter="url(#glow)"/>
   </g>
   <text x="{W / 2}" y="40" font-size="15" text-anchor="middle" xml:space="preserve"><tspan fill="{ACCENT}">$ </tspan><tspan fill="{TEXT}">exit</tspan><tspan fill="{MUTED}">  // {esc(FOOTER_TEXT)} · {VERSION}</tspan><tspan class="cursor" fill="{ACCENT}"> █</tspan></text>
   {overlay(W, H, beam=False)}

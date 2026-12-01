@@ -1,7 +1,8 @@
 <!--
 ================================================================================
-  README — harshagv · Terminal Phosphor v3.0
-  Palette   #06080A bg · #52FFAA phosphor · #7FDCFF cyan · #D8F3DC text
+  README — harshagv · Cloud Cyber Enigma v3.1
+  Palette   #050B12 → #090D1E bg · #39FF88 → #00D9FF → #7C5CFF accent sweep
+            #F8FAFC text · #A4B4C4 subtle · #64748B muted   (src/scripts/theme.py)
   Static    src/banner/{hero,footer}.svg · src/imgs/{focus,stack}.svg
             ← python src/scripts/build_static.py
   Live      stats.svg + snake-phosphor.svg on the `output` branch
@@ -15,15 +16,15 @@
 </a>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/harshagv/"><img src="https://img.shields.io/badge/LinkedIn-0A0F0D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iIzUyRkZBQSIgZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYy0xLjE0NCAwLTIuMDYzLS45MjYtMi4wNjMtMi4wNjUgMC0xLjEzOC45Mi0yLjA2MyAyLjA2My0yLjA2MyAxLjE0IDAgMi4wNjQuOTI1IDIuMDY0IDIuMDYzIDAgMS4xMzktLjkyNSAyLjA2NS0yLjA2NCAyLjA2NXptMS43ODIgMTMuMDE5SDMuNTU1VjloMy41NjR2MTEuNDUyek0yMi4yMjUgMEgxLjc3MUMuNzkyIDAgMCAuNzc0IDAgMS43Mjl2MjAuNTQyQzAgMjMuMjI3Ljc5MiAyNCAxLjc3MSAyNGgyMC40NTFDMjMuMiAyNCAyNCAyMy4yMjcgMjQgMjIuMjcxVjEuNzI5QzI0IC43NzQgMjMuMiAwIDIyLjIyMiAwaC4wMDN6Ii8%2BPC9zdmc%2B" alt="LinkedIn" /></a>
-  <a href="https://harshagv.me"><img src="https://img.shields.io/badge/Website-0A0F0D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTJGRkFBIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTEyIDJsOCAzLjJWMTFjMCA1LTMuNCA5LjMtOCAxMS00LjYtMS43LTgtNi04LTExVjUuMnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM1MkZGQUEiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik04LjUgMTJsMi41IDIuNSA0LjUtNSIvPjwvc3ZnPg%3D%3D" alt="harshagv.me" /></a>
-  <a href="https://medium.com/@harshagv"><img src="https://img.shields.io/badge/Medium-0A0F0D?style=for-the-badge&logo=medium&logoColor=52FFAA" alt="Medium" /></a>
-  <a href="https://x.com/harsha_gv"><img src="https://img.shields.io/badge/X-0A0F0D?style=for-the-badge&logo=x&logoColor=52FFAA" alt="X (Twitter)" /></a>
+  <a href="https://www.linkedin.com/in/harshagv/"><img src="https://img.shields.io/badge/LinkedIn-081520?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iIzM5RkY4OCIgZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYy0xLjE0NCAwLTIuMDYzLS45MjYtMi4wNjMtMi4wNjUgMC0xLjEzOC45Mi0yLjA2MyAyLjA2My0yLjA2MyAxLjE0IDAgMi4wNjQuOTI1IDIuMDY0IDIuMDYzIDAgMS4xMzktLjkyNSAyLjA2NS0yLjA2NCAyLjA2NXptMS43ODIgMTMuMDE5SDMuNTU1VjloMy41NjR2MTEuNDUyek0yMi4yMjUgMEgxLjc3MUMuNzkyIDAgMCAuNzc0IDAgMS43Mjl2MjAuNTQyQzAgMjMuMjI3Ljc5MiAyNCAxLjc3MSAyNGgyMC40NTFDMjMuMiAyNCAyNCAyMy4yMjcgMjQgMjIuMjcxVjEuNzI5QzI0IC43NzQgMjMuMiAwIDIyLjIyMiAwaC4wMDN6Ii8%2BPC9zdmc%2B" alt="LinkedIn" /></a>
+  <a href="https://harshagv.me"><img src="https://img.shields.io/badge/Website-081520?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzlGRjg4IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTEyIDJsOCAzLjJWMTFjMCA1LTMuNCA5LjMtOCAxMS00LjYtMS43LTgtNi04LTExVjUuMnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMzOUZGODgiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik04LjUgMTJsMi41IDIuNSA0LjUtNSIvPjwvc3ZnPg%3D%3D" alt="harshagv.me" /></a>
+  <a href="https://medium.com/@harshagv"><img src="https://img.shields.io/badge/Medium-081520?style=for-the-badge&logo=medium&logoColor=39FF88" alt="Medium" /></a>
+  <a href="https://x.com/harsha_gv"><img src="https://img.shields.io/badge/X-081520?style=for-the-badge&logo=x&logoColor=39FF88" alt="X (Twitter)" /></a>
   <br/>
-  <a href="https://www.credly.com/users/harshagv/badges"><img src="https://img.shields.io/badge/Credly-0A0F0D?style=for-the-badge&logo=credly&logoColor=52FFAA" alt="Credly" /></a>
-  <a href="https://builder.aws.com/community/@harshagv"><img src="https://img.shields.io/badge/AWS%20Builder-0A0F0D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTJGRkFBIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTYuNSAxOWE0LjUgNC41IDAgMCAxLS40Mi04Ljk4QTYgNiAwIDAgMSAxNy43IDguNiA0LjUgNC41IDAgMCAxIDE4IDE5SDYuNXoiLz48L3N2Zz4%3D" alt="AWS Builder" /></a>
-  <a href="https://stackoverflow.com/users/10053482/harsha-g-v"><img src="https://img.shields.io/badge/Stack%20Overflow-0A0F0D?style=for-the-badge&logo=stackoverflow&logoColor=52FFAA" alt="Stack Overflow" /></a>
-  <a href="https://leetcode.com/harsha_gv/"><img src="https://img.shields.io/badge/LeetCode-0A0F0D?style=for-the-badge&logo=leetcode&logoColor=52FFAA" alt="LeetCode" /></a>
+  <a href="https://www.credly.com/users/harshagv/badges"><img src="https://img.shields.io/badge/Credly-081520?style=for-the-badge&logo=credly&logoColor=39FF88" alt="Credly" /></a>
+  <a href="https://builder.aws.com/community/@harshagv"><img src="https://img.shields.io/badge/AWS%20Builder-081520?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzlGRjg4IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTYuNSAxOWE0LjUgNC41IDAgMCAxLS40Mi04Ljk4QTYgNiAwIDAgMSAxNy43IDguNiA0LjUgNC41IDAgMCAxIDE4IDE5SDYuNXoiLz48L3N2Zz4%3D" alt="AWS Builder" /></a>
+  <a href="https://stackoverflow.com/users/10053482/harsha-g-v"><img src="https://img.shields.io/badge/Stack%20Overflow-081520?style=for-the-badge&logo=stackoverflow&logoColor=39FF88" alt="Stack Overflow" /></a>
+  <a href="https://leetcode.com/harsha_gv/"><img src="https://img.shields.io/badge/LeetCode-081520?style=for-the-badge&logo=leetcode&logoColor=39FF88" alt="LeetCode" /></a>
 </p>
 
 ### `~/about`
@@ -72,4 +73,4 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
   <img width="100%" alt="Contribution graph being eaten by a snake" src="https://raw.githubusercontent.com/harshagv/harshagv/output/snake.svg" />
 </picture>
 
-<img src="src/banner/footer.svg" width="100%" alt="$ exit — thanks for stopping by · v3.0" />
+<img src="src/banner/footer.svg" width="100%" alt="$ exit — thanks for stopping by · v3.1" />
