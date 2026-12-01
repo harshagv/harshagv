@@ -87,7 +87,9 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 ### `~/writing`
 
 <!-- WRITING:START -->
-<a href="https://medium.com/@harshagv"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1.svg" width="100%" alt="Read my articles on Medium" /></picture></a>
+<a href="https://medium.com/@harshagv/the-privilege-escalation-play-a-practical-guide-to-suid-exploits-in-dvwa-f4c7afc58e61"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1-light.svg?v=7e93566b" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1.svg?v=7e93566b" width="100%" alt="The Privilege Escalation Play: A Practical Guide to SUID Exploits in DVWA — Feb 02, 2026" /></picture></a>
+<a href="https://medium.com/@harshagv/forging-the-arsenal-your-automated-dvwa-pentest-lab-using-kali-vm-85c668f95dde"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-2-light.svg?v=f3373b98" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-2.svg?v=f3373b98" width="100%" alt="Forging the Arsenal: Your Automated DVWA PenTest Lab using Kali VM — Feb 02, 2026" /></picture></a>
+<a href="https://medium.com/@harshagv/ssh-scp-setup-between-host-and-vm-ubuntu-kali-using-virtualbox-da067a3975de"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-3-light.svg?v=28d8293e" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-3.svg?v=28d8293e" width="100%" alt="SSH &amp; SCP Setup Between Host and VM (Ubuntu/Kali) Using VirtualBox — Aug 05, 2025" /></picture></a>
 <!-- WRITING:END -->
 
 ### `~/activity`
