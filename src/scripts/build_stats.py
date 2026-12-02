@@ -42,6 +42,10 @@ query($login: String!, $cursor: String) {
         weeks { contributionDays { date contributionCount } }
       }
     }
+    recent: repositories(first: 5, ownerAffiliations: OWNER, privacy: PUBLIC,
+                         orderBy: {field: PUSHED_AT, direction: DESC}) {
+      nodes { nameWithOwner pushedAt }
+    }
     repositories(first: 100, after: $cursor, ownerAffiliations: OWNER, isFork: false,
                  privacy: PUBLIC, orderBy: {field: STARGAZERS, direction: DESC}) {
       totalCount
@@ -86,7 +90,10 @@ def fetch(login, token):
     for r in repos:
         for e in r["languages"]["edges"]:
             langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
+    profile_repo = f"{login}/{login}".lower()
+    recent = [r for r in user["recent"]["nodes"] if r["nameWithOwner"].lower() != profile_repo]
     return {
+        "last_push": recent[0] if recent else None,
         "contributions": cc["contributionCalendar"]["totalContributions"],
         "commits": cc["totalCommitContributions"],
         "prs": cc["totalPullRequestContributions"],
@@ -104,7 +111,8 @@ def sample():
     today = dt.date.today()
     days = [((today - dt.timedelta(days=i)).isoformat(),
              max(0, int(rnd.gauss(2.2, 2.6)))) for i in range(364, -1, -1)]
-    return {"contributions": sum(c for _, c in days), "commits": 512, "prs": 48, "reviews": 37,
+    return {"last_push": {"nameWithOwner": "harshagv/cloud-sec-labs", "pushedAt": f"{today.isoformat()}T09:14:00Z"},
+            "contributions": sum(c for _, c in days), "commits": 512, "prs": 48, "reviews": 37,
             "issues": 19, "repos": 31, "stars": 74, "days": days,
             "langs": {"Python": 410_000, "HCL": 220_000, "Go": 160_000, "Shell": 90_000,
                       "TypeScript": 70_000, "Dockerfile": 20_000}}
@@ -285,7 +293,7 @@ def render_heatmap(s, login):
         return 0 if c == 0 else 1 + sum(c > t for t in q)
 
     ops = {1: .28, 2: .52, 3: .76, 4: 1}
-    H = y0 + 7 * step + 62
+    H = y0 + 7 * step + 74
     total = sum(c for _, c, _ in (d for c in cols for d in c))
     active = sum(1 for c in cols for _, n, _ in c if n)
     best = max((d for c in cols for d in c), key=lambda d: d[1], default=("", 0, 0))
@@ -308,7 +316,40 @@ def render_heatmap(s, login):
             + '/>'
             for date, n, wd in c)
         out.append(f'<g class="fade" style="animation-delay:{.1 + ci * .022:.3f}s">{rects}</g>')
-    # mark the best day and today
+    # trace the longest streak through the cells, oldest → newest (most recent wins ties)
+    flat = [(ci, wd, n) for ci, c in enumerate(cols) for _, n, wd in c]
+    best_run, run = (0, 0), 0
+    for i, (_, _, n) in enumerate(flat):
+        run = run + 1 if n else 0
+        if run and run >= best_run[1]:
+            best_run = (i - run + 1, run)
+    trace = ""
+    run_cells = flat[best_run[0]: best_run[0] + best_run[1]] if best_run[1] >= 2 else []
+    if run_cells:
+        outl = "".join(
+            f'<rect class="sk" style="animation-delay:{1.5 + k * min(.05, 1.4 / len(run_cells)):.2f}s" x="{x0 + ci * step - 1}" '
+            f'y="{y0 + wd * step - 1}" width="{cell + 2}" height="{cell + 2}" rx="3.5" fill="none" stroke="{TEXT}" stroke-width="1.4"/>'
+            for k, (ci, wd, _) in enumerate(run_cells))
+        bx0, bx1 = x0 + run_cells[0][0] * step, x0 + run_cells[-1][0] * step + cell
+        by = y0 + 7 * step + 4
+        trace = f"""
+  <g>{outl}
+    <path class="trace" pathLength="100" d="M{bx0} {by}v5H{bx1}v-5" fill="none" stroke="{TEXT}" stroke-width="1.4" stroke-opacity=".8"/>
+    <text class="fade" style="animation-delay:2.6s" x="{(bx0 + bx1) / 2:.1f}" y="{by + 19}" font-size="10.5" fill="{TEXT}" text-anchor="middle" letter-spacing="1">longest streak {best_run[1]}d</text>
+  </g>"""
+    css.append("""
+      @keyframes drawT { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+      .trace { stroke-dasharray: 100; animation: drawT 1.2s cubic-bezier(.5,0,.3,1) 1.9s both; }
+      @keyframes skOn { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: .75; } }
+      .sk { opacity: 0; animation: skOn .9s ease-out both; }
+      @keyframes today { 0%, 100% { opacity: .25; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+      .today { transform-box: fill-box; transform-origin: center; animation: today 1.8s ease-in-out infinite; }""")
+    tci, twd = len(cols) - 1, cols[-1][-1][2]
+    today_mark = (f'<rect class="today" x="{x0 + tci * step - 3}" y="{y0 + twd * step - 3}" width="{cell + 6}" height="{cell + 6}" '
+                  f'rx="5" fill="none" stroke="{ACCENT}" stroke-width="2"/>'
+                  f'<text class="fade" style="animation-delay:1.6s" x="{x0 + tci * step + cell / 2:.1f}" y="{y0 + 7 * step + 23}" '
+                  f'font-size="10" fill="{ACCENT}" text-anchor="middle" letter-spacing="1">today</text>')
+    # mark the best day
     marks = ""
     for ci, c in enumerate(cols):
         for date, n, wd in c:
@@ -329,7 +370,7 @@ def render_heatmap(s, login):
     {defs_common()}
     {card_clip(W, H)}
     <linearGradient id="sweepFill" x1="0" x2="1"><stop stop-color="{ACCENT}" stop-opacity="0"/><stop offset=".5" stop-color="{ACCENT}" stop-opacity=".22"/><stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></linearGradient>
-    <style>{"".join(css)}{reduced_motion(".sweep { display: none; }")}
+    <style>{"".join(css)}{reduced_motion(".sweep { display: none; } .sk { opacity: .75; }")}
     </style>
   </defs>
   {frame(W, H)}
@@ -340,6 +381,8 @@ def render_heatmap(s, login):
   </g>
   {"".join(out)}
   {marks}
+  {trace}
+  {today_mark}
   <rect class="sweep" x="{x0 - 40}" y="{y0 - 4}" width="40" height="{7 * step + 4}" fill="url(#sweepFill)"/>
   <text class="fade" style="animation-delay:1.4s" x="{pad}" y="{H - 29}" font-size="12" fill="{MUTED}" letter-spacing="1">{active} active days · {esc(best_txt)}</text>
   <g class="fade" style="animation-delay:1.4s" font-size="11" fill="{MUTED}">
@@ -365,6 +408,17 @@ def main():
         stats = fetch(a.user, token)
     save_pair(os.path.join(a.out_dir, "stats.svg"), render(stats, a.user))
     save_pair(os.path.join(a.out_dir, "heatmap.svg"), render_heatmap(stats, a.user))
+    cur, longest = streaks(stats["days"])
+    live = {
+        "built_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "contributions": stats["contributions"],
+        "streak_cur": cur, "streak_long": longest,
+        "last_push_repo": (stats.get("last_push") or {}).get("nameWithOwner"),
+        "last_push_at": (stats.get("last_push") or {}).get("pushedAt"),
+    }
+    with open(os.path.join(a.out_dir, "live.json"), "w", encoding="utf-8") as f:
+        json.dump(live, f, indent=2)
+    print(f"wrote {os.path.join(a.out_dir, 'live.json')}")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,9 @@
 
     python src/scripts/build_static.py
         -> src/banner/hero.svg, src/banner/footer.svg   (full-width banners)
-        -> src/imgs/focus.svg,  src/imgs/stack.svg      (section panels)
+        -> src/imgs/{focus,stack,divider}.svg, src/imgs/certs/*.svg
+    python src/scripts/build_static.py --live dist --out-dir dist
+        -> dist/hero.svg with the live status bar (run by the workflow)
 
 Edit the DATA section below (roles, focus areas, stack) and re-run. Pure stdlib.
 All animation is CSS inside the SVG, which GitHub plays when the file is shown
@@ -53,7 +55,7 @@ STACK = [  # grouped by function, not alphabet
     ("Languages", ["Python", "Go", "Bash"]),
 ]
 
-VERSION = "v3.3"
+VERSION = "v3.4"
 
 
 # ───────────────────────────── helpers ─────────────────────────────
@@ -105,15 +107,93 @@ class Typer:
     </g>"""
 
 
+# ───────────────────────────── LIVE STATUS BAR ─────────────────────────────
+def _ago_date(iso):
+    import datetime as dt
+    try:
+        return dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).strftime("%b %d").lower()
+    except Exception:
+        return "recently"
+
+
+def _clip(t, n):
+    return t if len(t) <= n else t[: max(n - 1, 1)].rstrip() + "…"
+
+
+def status_segments(live):
+    """(label, value) pairs; the post title is trimmed later to fit the bar."""
+    seg = []
+    if live.get("last_push_repo"):
+        seg.append(("last push", f"{_ago_date(live['last_push_at'])} → {_clip(live['last_push_repo'], 30)}"))
+    if live.get("streak_cur") is not None:
+        seg.append(("streak", f"{live['streak_cur']}d · best {live['streak_long']}d"))
+    post = live.get("latest_post")
+    if post:
+        seg.append(("latest post", post["title"]))
+    return seg
+
+
+def status_bar(live, W, y0):
+    """tmux-style status line along the bottom of the hero."""
+    x0, x1, y, h, fs = 36, W - 36, y0 + 4, 32, 13
+    SEP = "  │  "
+    upd = "updated " + (live.get("built_at", "")[11:16] or "--:--") + " UTC"
+    start = x0 + 92
+    limit = x1 - 14 - text_w(upd, fs) - 28
+    segs = status_segments(live)
+    if segs and segs[-1][0] == "latest post":
+        used = sum(text_w(f"{l} {v}", fs) for l, v in segs[:-1]) + text_w(SEP, fs) * (len(segs) - 1)
+        room = int((limit - start - used - text_w("latest post ", fs)) / (fs * .6))
+        if room < 12:                         # not enough space: drop the post rather than show a stub
+            segs = segs[:-1]
+        else:
+            segs[-1] = ("latest post", _clip(segs[-1][1], room))
+    parts, x = [], start
+    for i, (label, val) in enumerate(segs):
+        d = 2.2 + i * .28
+        sep = f'<tspan fill="{MUTED}">{SEP}</tspan>' if i else ""
+        parts.append(f'<text class="fade" style="animation-delay:{d:.2f}s" x="{x:.1f}" y="{y + 21}" font-size="{fs}" xml:space="preserve">'
+                     f'{sep}<tspan fill="{MUTED}">{esc(label)} </tspan><tspan fill="{TEXT}">{esc(val)}</tspan></text>')
+        x += text_w((SEP if i else "") + f"{label} {val}", fs)
+    return f"""
+  <g>
+    <rect x="{x0}" y="{y}" width="{x1 - x0}" height="{h}" rx="8" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.2"/>
+    <rect x="{x0 + 6}" y="{y + 6}" width="74" height="{h - 12}" rx="5" fill="{ACCENT}"/>
+    <circle class="pulse" cx="{x0 + 19}" cy="{y + h / 2}" r="3.5" fill="{BG}"/>
+    <text x="{x0 + 29}" y="{y + 21}" font-size="12" font-weight="700" fill="{BG}" letter-spacing="2">LIVE</text>
+    {"".join(parts)}
+    <text class="fade" style="animation-delay:3.2s" x="{x1 - 14}" y="{y + 21}" font-size="12" fill="{MUTED}" text-anchor="end" letter-spacing=".5">{esc(upd)}</text>
+  </g>"""
+
+
 # ───────────────────────────── HERO ─────────────────────────────
-def hero():
-    W, H = 1200, 420
+def hero(live=None):
+    """live: optional dict from the workflow (see build_stats.py live.json) — adds the
+    tmux-style status bar along the bottom. Without it the hero is the static banner."""
+    W, H0 = 1200, 420
+    H = H0 + (50 if live else 0)
     wx, wy, ww, wh = 36, 36, 720, 348          # terminal window
     tx = wx + 32                                # text x
     t = Typer()
     css = [css_common(H), "@keyframes fadeOut { to { opacity: 0; } }"]
 
     body = []
+    # ── perspective grid floor: lines rush from the horizon toward the viewer ──
+    hz, vpx = 290, 600
+    floor_lines = "".join(
+        f'<path d="M{vpx} {hz}L{vpx + k * 150} {H + 40}"/>' for k in range(-9, 10))
+    n_h, fdur = 7, 5.6
+    moving = "".join(
+        f'<path class="flr" style="animation-delay:{-k * fdur / n_h:.2f}s" d="M0 {hz}H{W}"/>' for k in range(n_h))
+    css.append(f"""
+      @keyframes floorRun {{ from {{ transform: translateY(0); }} to {{ transform: translateY({H - hz + 10}px); }} }}
+      .flr {{ animation: floorRun {fdur}s cubic-bezier(.55,0,.85,.4) infinite; }}""")
+    body.append(f"""
+  <g clip-path="url(#card)" mask="url(#floorFade)" fill="none" stroke="{ACCENT}" stroke-opacity=".16" stroke-width="1">
+    {floor_lines}{moving}
+    <path d="M0 {hz}H{W}" stroke-opacity=".3"/>
+  </g>""")
+
     # window chrome
     body.append(f"""
   <g>
@@ -135,8 +215,29 @@ def hero():
       @keyframes glitchB {{ 0%, 92%, 100% {{ opacity: 0; transform: none; }} 94% {{ opacity: .7; transform: translate(3px, -1px); }} 96% {{ opacity: .5; transform: translate(-2px, 1px); }} 98% {{ opacity: 0; }} }}
       .gA {{ animation: glitchA 7s steps(1) 4s infinite; opacity: 0; }}
       .gB {{ animation: glitchB 7s steps(1) 4s infinite; opacity: 0; }}""")
+    # scramble → resolve, left to right, then the glowing name (with glitch layers) takes over
+    import random
+    rnd = random.Random(7)
+    junk = "#$%&@*!?<>/=+0123456789ABCDEFX"
+    n_fr, t0, dt = 12, 1.0, .07
+    frames = []
+    letters = [i for i, ch in enumerate(NAME) if ch != " "]
+    for k in range(n_fr):
+        solved = set(letters[: round(len(letters) * k / n_fr)])
+        spans = "".join(
+            ch if ch == " " else
+            (f'<tspan fill="{ACCENT}">{esc(ch)}</tspan>' if i in solved
+             else f'<tspan fill="{TEXT}" fill-opacity=".55">{esc(rnd.choice(junk))}</tspan>')
+            for i, ch in enumerate(NAME))
+        frames.append(f'<text class="dec" style="animation-delay:{t0 + k * dt:.2f}s" x="{tx - 2}" y="174" '
+                      f'font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve">{spans}</text>')
+    css.append(f"""
+      @keyframes decOn {{ 0%, 100% {{ opacity: 1; }} }}
+      .dec {{ opacity: 0; animation: decOn {dt}s steps(1); }}
+      .reveal {{ opacity: 0; animation: fade .12s linear {t0 + n_fr * dt:.2f}s forwards; }}""")
     lines.append(f"""
-    <g class="fade" style="animation-delay:1.15s">
+    {"".join(frames)}
+    <g class="reveal">
       <text x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{ACCENT}" filter="url(#glow)" letter-spacing="-1">{esc(NAME)}</text>
       <text class="gA" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{TEXT}" fill-opacity=".7" letter-spacing="-1">{esc(NAME)}</text>
       <text class="gB" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{ACCENT}" fill-opacity=".5" letter-spacing="-1">{esc(NAME)}</text>
@@ -219,6 +320,29 @@ def hero():
         bx_, by_ = R * rf * math.cos(math.radians(ang)), R * rf * math.sin(math.radians(ang))
         delay = ang / 360 * period - period
         blips.append(f'<circle class="blip" style="animation-delay:{delay:.2f}s" cx="{bx_:.1f}" cy="{by_:.1f}" r="4" fill="{ACCENT}" filter="url(#glow)"/>')
+    # threat: detected (white, blinking) on one sweep, neutralised (green burst) on the next
+    ta, trf, cyc = 72, .58, 2 * period
+    tbx, tby = R * trf * math.cos(math.radians(ta)), R * trf * math.sin(math.radians(ta))
+    tdel = ta / 360 * period - cyc
+    blink = " ".join(f"{p}% {{ opacity: {1 if j % 2 == 0 else .3}; }}" for j, p in enumerate(range(0, 50, 6)))
+    css.append(f"""
+      .thr {{ opacity: 0; animation-duration: {cyc}s; animation-iteration-count: infinite; animation-delay: {tdel:.2f}s; }}
+      .thr.sc {{ transform-box: fill-box; transform-origin: center; }}
+      @keyframes thrW {{ {blink} 49.9% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+      @keyframes thrWr {{ 0% {{ opacity: .9; transform: scale(.6); }} 22% {{ opacity: 0; transform: scale(3.2); }} 100% {{ opacity: 0; transform: scale(3.2); }} }}
+      @keyframes thrG {{ 0%, 49.9% {{ opacity: 0; transform: scale(1); }} 50% {{ opacity: 1; transform: scale(2); }} 60% {{ opacity: 1; transform: scale(1); }} 82%, 100% {{ opacity: 0; transform: scale(1); }} }}
+      @keyframes thrGr {{ 0%, 49.9% {{ opacity: 0; transform: scale(.6); }} 50% {{ opacity: .9; transform: scale(.6); }} 70%, 100% {{ opacity: 0; transform: scale(3.4); }} }}
+      @keyframes thrLw {{ 0%, 46% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+      @keyframes thrLg {{ 0%, 49.9% {{ opacity: 0; }} 52%, 78% {{ opacity: 1; }} 84%, 100% {{ opacity: 0; }} }}""")
+    threat = f"""
+    <g>
+      <circle class="thr sc" style="animation-name:thrWr" cx="{tbx:.1f}" cy="{tby:.1f}" r="5" fill="none" stroke="{TEXT}" stroke-width="1.5"/>
+      <circle class="thr" style="animation-name:thrW" cx="{tbx:.1f}" cy="{tby:.1f}" r="4.5" fill="{TEXT}"/>
+      <circle class="thr sc" style="animation-name:thrGr" cx="{tbx:.1f}" cy="{tby:.1f}" r="5" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>
+      <circle class="thr sc" style="animation-name:thrG" cx="{tbx:.1f}" cy="{tby:.1f}" r="4.5" fill="{ACCENT}" filter="url(#glow)"/>
+      <text class="thr" style="animation-name:thrLw" x="{tbx + 11:.1f}" y="{tby + 4:.1f}" font-size="10" letter-spacing="1.5" fill="{TEXT}">THREAT</text>
+      <text class="thr" style="animation-name:thrLg" x="{tbx + 11:.1f}" y="{tby + 4:.1f}" font-size="10" letter-spacing="1.5" fill="{ACCENT}">BLOCKED ✓</text>
+    </g>"""
     lbl = RADAR_LABELS
     dg = round((R + 12) * .7071)
     body.append(f"""
@@ -228,7 +352,7 @@ def hero():
     <path d="M{-R} 0H{R}M0 {-R}V{R}" stroke="{ACCENT}" stroke-opacity=".14" stroke-dasharray="2 6"/>
     <circle class="ring" r="0" fill="none" stroke="{ACCENT}" stroke-opacity=".6"/>
     <g class="sweep">{"".join(slices)}<path d="M0 0H{R}" stroke="{ACCENT}" stroke-width="2" stroke-opacity=".9"/></g>
-    {"".join(blips)}
+    {"".join(blips)}{threat}
     <g class="pulse">
       <path d="M0 -24 L19 -16 V-1 C19 13 9 23 0 27 C-9 23 -19 13 -19 -1 V-16 Z" fill="{BG}" stroke="{ACCENT}" stroke-width="2"/>
       <path d="M-8 1 L-2 7 L9 -6" fill="none" stroke="{ACCENT}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -240,15 +364,25 @@ def hero():
     <text x="{cx - dg}" y="{cy + dg + 10}" text-anchor="end">{esc(lbl[2])}</text>
     <text x="{cx + dg}" y="{cy + dg + 10}">{esc(lbl[3])}</text>
   </g>
-  <text x="{cx}" y="{H - 22}" font-size="13" letter-spacing="2" fill="{MUTED}" text-anchor="middle"><tspan fill="{ACCENT}" class="pulse">● </tspan>{esc(HERO_CAPTION)}</text>""")
+  <text x="{cx}" y="{H0 - 22}" font-size="13" letter-spacing="2" fill="{MUTED}" text-anchor="middle"><tspan fill="{ACCENT}" class="pulse">● </tspan>{esc(HERO_CAPTION)}</text>""")
+
+    if live:
+        body.append(status_bar(live, W, H0))
 
     extra = (".cover { display: none; } .role { opacity: 0 !important; } .r0 { opacity: 1 !important; } "
-             ".gA, .gB { display: none; } .blip { opacity: .7; } .ring { display: none; }")
-    return f"""{svg_open(W, H, f"> hello, {NAME} here", "Animated terminal banner: whoami returns harsha g v; roles rotate through " + ", ".join(ROLES) + "; a radar scope sweeps identity, cloud, appsec and AI / IR quadrants.")}
+             ".gA, .gB { display: none; } .blip { opacity: .7; } .ring { display: none; } "
+             ".reveal { opacity: 1 !important; } .flr { display: none; }")
+    desc = ("Animated terminal banner: whoami decrypts to harsha g v; roles rotate through " + ", ".join(ROLES)
+            + "; a radar scope sweeps identity, cloud, appsec and AI / IR quadrants and blocks a threat.")
+    if live:
+        desc += " Live status: " + "; ".join(f"{l} {v}" for l, v in status_segments(live)) + "."
+    return f"""{svg_open(W, H, f"> hello, {NAME} here", desc)}
   <defs>
     {defs_common()}
     {card_clip(W, H, 20)}
     <clipPath id="win"><rect x="{wx}" y="{wy + 39}" width="{ww}" height="{wh - 40}" rx="12"/></clipPath>
+    <linearGradient id="floorFadeG" x1="0" y1="{hz}" x2="0" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="floorFade"><rect width="{W}" height="{H}" fill="url(#floorFadeG)"/></mask>
     <style>{"".join(css)}
       {" ".join(t.css)}{reduced_motion(extra)}
     </style>
@@ -365,13 +499,19 @@ def focus():
 
 
 # ───────────────────────────── STACK ─────────────────────────────
+SCAN_START, SCAN_ROW, SCAN_CHIP, SCAN_CYCLE = 3.0, .45, .045, 10.0
+
+
 def stack():
+    """Tool inventory; every few seconds an 'inventory scan' lights each row's chips in turn."""
     W = 1000
     pad, label_w = 28, 268
     fs, chip_h, gx, gy = 15, 32, 9, 10
     chip_x0, chip_max = pad + label_w, W - pad
     rows, y = [], 74
-    css = []
+    css = [f"""
+      @keyframes lit {{ 0% {{ opacity: 0; }} 3% {{ opacity: 1; }} 11% {{ opacity: 0; }} 100% {{ opacity: 0; }} }}
+      .lit {{ opacity: 0; animation: lit {SCAN_CYCLE}s ease-out infinite; }}"""]
     k = 0
     for ri, (label, items) in enumerate(STACK):
         x, row_y = chip_x0, y
@@ -381,14 +521,16 @@ def stack():
             if x + cw > chip_max:
                 x, row_y = chip_x0, row_y + chip_h + gy
             d = .25 + ri * .16 + j * .035
+            lit = SCAN_START + ri * SCAN_ROW + j * SCAN_CHIP
             chips.append(f"""
-      <g class="fade" style="animation-delay:{d:.2f}s"><rect x="{x:.1f}" y="{row_y}" width="{cw:.1f}" height="{chip_h}" rx="8" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.2"/><circle cx="{x + 14:.1f}" cy="{row_y + chip_h / 2}" r="3" fill="{ACCENT}"/><text x="{x + 24:.1f}" y="{row_y + chip_h / 2 + fs * .35:.1f}" font-size="{fs}" fill="{TEXT}">{esc(it)}</text></g>""")
+      <g class="fade" style="animation-delay:{d:.2f}s"><rect x="{x:.1f}" y="{row_y}" width="{cw:.1f}" height="{chip_h}" rx="8" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.2"/><rect class="lit" style="animation-delay:{lit:.2f}s" x="{x:.1f}" y="{row_y}" width="{cw:.1f}" height="{chip_h}" rx="8" fill="{ACCENT}" fill-opacity=".1" stroke="{ACCENT}" stroke-width="1.4"/><circle cx="{x + 14:.1f}" cy="{row_y + chip_h / 2}" r="3" fill="{ACCENT}"/><text x="{x + 24:.1f}" y="{row_y + chip_h / 2 + fs * .35:.1f}" font-size="{fs}" fill="{TEXT}">{esc(it)}</text></g>""")
             x += cw + gx
             k += 1
         block_h = row_y + chip_h - y
         rows.append(f"""
     <g>
-      <text class="fade" style="animation-delay:{.2 + ri * .16:.2f}s" x="{pad}" y="{y + 21}" font-size="13" font-weight="700" fill="{ACCENT}" letter-spacing="1.5"><tspan fill="{MUTED}">{ri + 1:02d}  </tspan>{esc(label.upper())}</text>{"".join(chips)}
+      <text class="fade" style="animation-delay:{.2 + ri * .16:.2f}s" x="{pad}" y="{y + 21}" font-size="13" font-weight="700" fill="{ACCENT}" letter-spacing="1.5"><tspan fill="{MUTED}">{ri + 1:02d}  </tspan>{esc(label.upper())}</text>
+      <text class="lit" style="animation-delay:{SCAN_START + ri * SCAN_ROW:.2f}s" x="{pad - 14}" y="{y + 21}" font-size="13" fill="{ACCENT}">▸</text>{"".join(chips)}
     </g>""")
         y += block_h + 22
         if ri < len(STACK) - 1:
@@ -405,6 +547,32 @@ def stack():
   {frame(W, H)}
   <text x="{pad}" y="44" font-size="15" xml:space="preserve"><tspan fill="{ACCENT}">$ </tspan><tspan fill="{TEXT}">ls ~/stack --group-by=function</tspan><tspan fill="{MUTED}">   # {total} tools · {len(STACK)} domains</tspan></text>{"".join(rows)}
   {overlay(W, H)}
+</svg>
+"""
+
+
+# ───────────────────────────── SECTION DIVIDER ─────────────────────────────
+def divider():
+    """Thin rule under each ~/heading: draws itself in, then a packet travels along it."""
+    W, H, y = 1000, 16, 8
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="section divider">
+  <defs>
+    <linearGradient id="pkt" x1="0" x2="1"><stop stop-color="{ACCENT}" stop-opacity="0"/><stop offset="1" stop-color="{ACCENT}"/></linearGradient>
+    <filter id="g" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      @keyframes drawX {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      .rule {{ transform-box: fill-box; transform-origin: 0 50%; animation: drawX 1.1s cubic-bezier(.6,0,.2,1) .1s both; }}
+      @keyframes travel {{ 0% {{ transform: translateX(0); opacity: 0; }} 6% {{ opacity: 1; }} 55% {{ opacity: 1; }} 62%, 100% {{ transform: translateX({W - 60}px); opacity: 0; }} }}
+      .pkt {{ opacity: 0; animation: travel 7s cubic-bezier(.45,0,.55,1) 1.3s infinite; }}
+      @keyframes pulse {{ 0%, 100% {{ opacity: .35; }} 50% {{ opacity: 1; }} }}
+      .node {{ animation: pulse 2.4s ease-in-out infinite; }}
+      @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .pkt {{ display: none; }} }}
+    </style>
+  </defs>
+  <path d="M14 {y}H{W}" stroke="{BORDER}" stroke-width="1.5"/>
+  <path class="rule" d="M14 {y}H{W * .38:.0f}" stroke="{ACCENT}" stroke-width="1.5" stroke-opacity=".55"/>
+  <circle class="node" cx="5" cy="{y}" r="3.5" fill="{ACCENT}"/>
+  <rect class="pkt" x="14" y="{y - 1.5}" width="46" height="3" rx="1.5" fill="url(#pkt)" filter="url(#g)"/>
 </svg>
 """
 
@@ -531,10 +699,36 @@ def footer():
 """
 
 
+def load_live(d):
+    """live.json from build_stats.py + posts.json from build_writing.py (both optional)."""
+    import json
+    live = {}
+    for name in ("live.json", "posts.json"):
+        path = os.path.join(d, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            if name == "posts.json":
+                live["latest_post"] = data[0] if data else None
+            else:
+                live.update(data)
+    return live
+
+
 if __name__ == "__main__":
-    write(BANNER, "hero.svg", hero())
-    write(BANNER, "footer.svg", footer())
-    write(IMGS, "focus.svg", focus())
-    write(IMGS, "stack.svg", stack())
-    for i, (slug, glyph) in enumerate(CERTS):
-        write(os.path.join(IMGS, "certs"), f"{slug}.svg", cert_tile(i, glyph))
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--live", metavar="DIR",
+                    help="workflow mode: read DIR/live.json (+ posts.json) and write only the live hero to --out-dir")
+    ap.add_argument("--out-dir", default="dist")
+    a = ap.parse_args()
+    if a.live:
+        write(a.out_dir, "hero.svg", hero(load_live(a.live) or None))
+    else:
+        write(BANNER, "hero.svg", hero())
+        write(BANNER, "footer.svg", footer())
+        write(IMGS, "focus.svg", focus())
+        write(IMGS, "stack.svg", stack())
+        write(IMGS, "divider.svg", divider())
+        for i, (slug, glyph) in enumerate(CERTS):
+            write(os.path.join(IMGS, "certs"), f"{slug}.svg", cert_tile(i, glyph))

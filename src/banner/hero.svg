@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace">
   <title id="t">&gt; hello, harsha g v here</title>
-  <desc id="d">Animated terminal banner: whoami returns harsha g v; roles rotate through Cloud Security Engineer, DevSecOps SME, Zero Trust Advocate, Application Security Engineer; a radar scope sweeps identity, cloud, appsec and AI / IR quadrants.</desc>
+  <desc id="d">Animated terminal banner: whoami decrypts to harsha g v; roles rotate through Cloud Security Engineer, DevSecOps SME, Zero Trust Advocate, Application Security Engineer; a radar scope sweeps identity, cloud, appsec and AI / IR quadrants and blocks a threat.</desc>
   <defs>
     
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -29,6 +29,8 @@
     </filter>
     <clipPath id="card"><rect width="1200" height="420" rx="20"/></clipPath>
     <clipPath id="win"><rect x="36" y="75" width="720" height="308" rx="12"/></clipPath>
+    <linearGradient id="floorFadeG" x1="0" y1="290" x2="0" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="floorFade"><rect width="1200" height="420" fill="url(#floorFadeG)"/></mask>
     <style>
       @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       @keyframes fade   { from { opacity: 0; } to { opacity: 1; } }
@@ -40,10 +42,15 @@
       .cursor { animation: blink 1.05s steps(1) infinite; }
       .beam   { animation: beam 7s linear infinite; }
       .pulse  { animation: pulse 2.4s ease-in-out infinite; }@keyframes fadeOut { to { opacity: 0; } }
+      @keyframes floorRun { from { transform: translateY(0); } to { transform: translateY(140px); } }
+      .flr { animation: floorRun 5.6s cubic-bezier(.55,0,.85,.4) infinite; }
       @keyframes glitchA { 0%, 92%, 100% { opacity: 0; transform: none; } 93% { opacity: .8; transform: translate(-3px, 1px); } 95% { opacity: .6; transform: translate(2px, -1px); } 97% { opacity: 0; } }
       @keyframes glitchB { 0%, 92%, 100% { opacity: 0; transform: none; } 94% { opacity: .7; transform: translate(3px, -1px); } 96% { opacity: .5; transform: translate(-2px, 1px); } 98% { opacity: 0; } }
       .gA { animation: glitchA 7s steps(1) 4s infinite; opacity: 0; }
       .gB { animation: glitchB 7s steps(1) 4s infinite; opacity: 0; }
+      @keyframes decOn { 0%, 100% { opacity: 1; } }
+      .dec { opacity: 0; animation: decOn 0.07s steps(1); }
+      .reveal { opacity: 0; animation: fade .12s linear 1.84s forwards; }
       @keyframes roleShow { 0% { opacity: 0; } 2.0% { opacity: 1; } 23.0% { opacity: 1; } 25.0% { opacity: 0; } 100% { opacity: 0; } }
       .role { opacity: 0; animation: roleShow 12.0s linear infinite both; }
       @keyframes rt0 { 0% { transform: translateX(0); } 6.2% { transform: translateX(394.0px); } 100% { transform: translateX(394.0px); } }
@@ -65,6 +72,14 @@
       .blip { transform-box: fill-box; transform-origin: center; animation: blip 4.0s ease-out infinite; opacity: .18; }
       @keyframes ring { from { r: 0; opacity: .5; } to { r: 140px; opacity: 0; } }
       .ring { animation: ring 4.0s ease-out infinite; }
+      .thr { opacity: 0; animation-duration: 8.0s; animation-iteration-count: infinite; animation-delay: -7.20s; }
+      .thr.sc { transform-box: fill-box; transform-origin: center; }
+      @keyframes thrW { 0% { opacity: 1; } 6% { opacity: 0.3; } 12% { opacity: 1; } 18% { opacity: 0.3; } 24% { opacity: 1; } 30% { opacity: 0.3; } 36% { opacity: 1; } 42% { opacity: 0.3; } 48% { opacity: 1; } 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes thrWr { 0% { opacity: .9; transform: scale(.6); } 22% { opacity: 0; transform: scale(3.2); } 100% { opacity: 0; transform: scale(3.2); } }
+      @keyframes thrG { 0%, 49.9% { opacity: 0; transform: scale(1); } 50% { opacity: 1; transform: scale(2); } 60% { opacity: 1; transform: scale(1); } 82%, 100% { opacity: 0; transform: scale(1); } }
+      @keyframes thrGr { 0%, 49.9% { opacity: 0; transform: scale(.6); } 50% { opacity: .9; transform: scale(.6); } 70%, 100% { opacity: 0; transform: scale(3.4); } }
+      @keyframes thrLw { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes thrLg { 0%, 49.9% { opacity: 0; } 52%, 78% { opacity: 1; } 84%, 100% { opacity: 0; } }
       @keyframes ty1 { from { transform: translateX(0); } to { transform: translateX(102.8px); } }
       .ty1 { animation: ty1 0.55s steps(8) 0.4s both; } .ty1c { animation: fadeOut .01s linear 1.30s both; } @keyframes ty2 { from { transform: translateX(0); } to { transform: translateX(153.2px); } }
       .ty2 { animation: ty2 0.6s steps(12) 1.8s both; } .ty2c { animation: fadeOut .01s linear 2.75s both; } @keyframes ty3 { from { transform: translateX(0); } to { transform: translateX(218.6px); } }
@@ -73,13 +88,17 @@
         *, *::before, *::after { animation: none !important; }
         .fade { opacity: 1 !important; }
         .beam { display: none; }
-        .cover { display: none; } .role { opacity: 0 !important; } .r0 { opacity: 1 !important; } .gA, .gB { display: none; } .blip { opacity: .7; } .ring { display: none; }
+        .cover { display: none; } .role { opacity: 0 !important; } .r0 { opacity: 1 !important; } .gA, .gB { display: none; } .blip { opacity: .7; } .ring { display: none; } .reveal { opacity: 1 !important; } .flr { display: none; }
       }
     </style>
   </defs>
   
   <rect width="1200" height="420" rx="20" fill="url(#bg)"/>
   <rect width="1200" height="420" rx="20" fill="url(#grid)"/>
+  <g clip-path="url(#card)" mask="url(#floorFade)" fill="none" stroke="#39FF88" stroke-opacity=".16" stroke-width="1">
+    <path d="M600 290L-750 460"/><path d="M600 290L-600 460"/><path d="M600 290L-450 460"/><path d="M600 290L-300 460"/><path d="M600 290L-150 460"/><path d="M600 290L0 460"/><path d="M600 290L150 460"/><path d="M600 290L300 460"/><path d="M600 290L450 460"/><path d="M600 290L600 460"/><path d="M600 290L750 460"/><path d="M600 290L900 460"/><path d="M600 290L1050 460"/><path d="M600 290L1200 460"/><path d="M600 290L1350 460"/><path d="M600 290L1500 460"/><path d="M600 290L1650 460"/><path d="M600 290L1800 460"/><path d="M600 290L1950 460"/><path class="flr" style="animation-delay:0.00s" d="M0 290H1200"/><path class="flr" style="animation-delay:-0.80s" d="M0 290H1200"/><path class="flr" style="animation-delay:-1.60s" d="M0 290H1200"/><path class="flr" style="animation-delay:-2.40s" d="M0 290H1200"/><path class="flr" style="animation-delay:-3.20s" d="M0 290H1200"/><path class="flr" style="animation-delay:-4.00s" d="M0 290H1200"/><path class="flr" style="animation-delay:-4.80s" d="M0 290H1200"/>
+    <path d="M0 290H1200" stroke-opacity=".3"/>
+  </g>
   <g>
     <rect x="36" y="36" width="720" height="348" rx="14" fill="#081520" stroke="#1C2733" stroke-width="1.5"/>
     <path d="M36 74H756" stroke="#1C2733" stroke-width="1.5"/>
@@ -95,7 +114,8 @@
       <rect x="68" y="91" width="760" height="30.4" fill="#081520"/>
       <rect class="ty1c" x="69" y="93.9" width="11.6" height="24.1" fill="#39FF88"/>
     </g>
-    <g class="fade" style="animation-delay:1.15s">
+    <text class="dec" style="animation-delay:1.00s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#F8FAFC" fill-opacity=".55">/</tspan><tspan fill="#F8FAFC" fill-opacity=".55">@</tspan><tspan fill="#F8FAFC" fill-opacity=".55">+</tspan><tspan fill="#F8FAFC" fill-opacity=".55">7</tspan><tspan fill="#F8FAFC" fill-opacity=".55">$</tspan><tspan fill="#F8FAFC" fill-opacity=".55">%</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">D</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">4</tspan></text><text class="dec" style="animation-delay:1.07s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#F8FAFC" fill-opacity=".55">&amp;</tspan><tspan fill="#F8FAFC" fill-opacity=".55">=</tspan><tspan fill="#F8FAFC" fill-opacity=".55">5</tspan><tspan fill="#F8FAFC" fill-opacity=".55">$</tspan><tspan fill="#F8FAFC" fill-opacity=".55">X</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">3</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">!</tspan></text><text class="dec" style="animation-delay:1.14s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#F8FAFC" fill-opacity=".55">$</tspan><tspan fill="#F8FAFC" fill-opacity=".55">%</tspan><tspan fill="#F8FAFC" fill-opacity=".55">0</tspan><tspan fill="#F8FAFC" fill-opacity=".55">0</tspan><tspan fill="#F8FAFC" fill-opacity=".55">%</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">?</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">%</tspan></text><text class="dec" style="animation-delay:1.21s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#F8FAFC" fill-opacity=".55">4</tspan><tspan fill="#F8FAFC" fill-opacity=".55">0</tspan><tspan fill="#F8FAFC" fill-opacity=".55">$</tspan><tspan fill="#F8FAFC" fill-opacity=".55">D</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">5</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">&amp;</tspan></text><text class="dec" style="animation-delay:1.28s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#F8FAFC" fill-opacity=".55">?</tspan><tspan fill="#F8FAFC" fill-opacity=".55">7</tspan><tspan fill="#F8FAFC" fill-opacity=".55">7</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">5</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">$</tspan></text><text class="dec" style="animation-delay:1.35s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#F8FAFC" fill-opacity=".55">5</tspan><tspan fill="#F8FAFC" fill-opacity=".55">5</tspan><tspan fill="#F8FAFC" fill-opacity=".55">+</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">$</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">?</tspan></text><text class="dec" style="animation-delay:1.42s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#F8FAFC" fill-opacity=".55">$</tspan><tspan fill="#F8FAFC" fill-opacity=".55">4</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">E</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">@</tspan></text><text class="dec" style="animation-delay:1.49s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#39FF88">h</tspan><tspan fill="#F8FAFC" fill-opacity=".55">&gt;</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">0</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">@</tspan></text><text class="dec" style="animation-delay:1.56s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#39FF88">h</tspan><tspan fill="#F8FAFC" fill-opacity=".55">4</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">&amp;</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">5</tspan></text><text class="dec" style="animation-delay:1.63s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">&gt;</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">4</tspan></text><text class="dec" style="animation-delay:1.70s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan> <tspan fill="#39FF88">g</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">D</tspan></text><text class="dec" style="animation-delay:1.77s" x="66" y="174" font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve"><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan><tspan fill="#39FF88">r</tspan><tspan fill="#39FF88">s</tspan><tspan fill="#39FF88">h</tspan><tspan fill="#39FF88">a</tspan> <tspan fill="#39FF88">g</tspan> <tspan fill="#F8FAFC" fill-opacity=".55">8</tspan></text>
+    <g class="reveal">
       <text x="66" y="174" font-size="58" font-weight="700" fill="#39FF88" filter="url(#glow)" letter-spacing="-1">harsha g v</text>
       <text class="gA" x="66" y="174" font-size="58" font-weight="700" fill="#F8FAFC" fill-opacity=".7" letter-spacing="-1">harsha g v</text>
       <text class="gB" x="66" y="174" font-size="58" font-weight="700" fill="#39FF88" fill-opacity=".5" letter-spacing="-1">harsha g v</text>
@@ -153,6 +173,14 @@
     <circle class="ring" r="0" fill="none" stroke="#39FF88" stroke-opacity=".6"/>
     <g class="sweep"><path d="M0 0L139.6 -10.7A140 140 0 0 1 140.0 0.0Z" fill="#39FF88" fill-opacity="0.340"/><path d="M0 0L138.5 -20.5A140 140 0 0 1 139.7 -9.8Z" fill="#39FF88" fill-opacity="0.307"/><path d="M0 0L136.7 -30.1A140 140 0 0 1 138.6 -19.5Z" fill="#39FF88" fill-opacity="0.275"/><path d="M0 0L134.3 -39.5A140 140 0 0 1 136.9 -29.1Z" fill="#39FF88" fill-opacity="0.244"/><path d="M0 0L131.2 -48.8A140 140 0 0 1 134.6 -38.6Z" fill="#39FF88" fill-opacity="0.215"/><path d="M0 0L127.5 -57.8A140 140 0 0 1 131.6 -47.9Z" fill="#39FF88" fill-opacity="0.187"/><path d="M0 0L123.2 -66.6A140 140 0 0 1 127.9 -56.9Z" fill="#39FF88" fill-opacity="0.160"/><path d="M0 0L118.2 -75.0A140 140 0 0 1 123.6 -65.7Z" fill="#39FF88" fill-opacity="0.135"/><path d="M0 0L112.7 -83.1A140 140 0 0 1 118.7 -74.2Z" fill="#39FF88" fill-opacity="0.112"/><path d="M0 0L106.6 -90.7A140 140 0 0 1 113.3 -82.3Z" fill="#39FF88" fill-opacity="0.091"/><path d="M0 0L100.0 -98.0A140 140 0 0 1 107.2 -90.0Z" fill="#39FF88" fill-opacity="0.071"/><path d="M0 0L92.9 -104.7A140 140 0 0 1 100.7 -97.3Z" fill="#39FF88" fill-opacity="0.053"/><path d="M0 0L85.4 -110.9A140 140 0 0 1 93.7 -104.0Z" fill="#39FF88" fill-opacity="0.037"/><path d="M0 0L77.5 -116.6A140 140 0 0 1 86.2 -110.3Z" fill="#39FF88" fill-opacity="0.023"/><path d="M0 0L69.2 -121.7A140 140 0 0 1 78.3 -116.1Z" fill="#39FF88" fill-opacity="0.012"/><path d="M0 0L60.5 -126.3A140 140 0 0 1 70.0 -121.2Z" fill="#39FF88" fill-opacity="0.004"/><path d="M0 0H140" stroke="#39FF88" stroke-width="2" stroke-opacity=".9"/></g>
     <circle class="blip" style="animation-delay:-3.64s" cx="73.6" cy="46.0" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-2.69s" cx="-53.9" cy="101.4" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-2.19s" cx="-53.6" cy="16.4" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-1.62s" cx="-81.2" cy="-54.8" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-1.09s" cx="-9.7" cy="-69.3" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-0.47s" cx="89.5" cy="-80.6" r="4" fill="#39FF88" filter="url(#glow)"/><circle class="blip" style="animation-delay:-0.13s" cx="41.1" cy="-8.7" r="4" fill="#39FF88" filter="url(#glow)"/>
+    <g>
+      <circle class="thr sc" style="animation-name:thrWr" cx="25.1" cy="77.2" r="5" fill="none" stroke="#F8FAFC" stroke-width="1.5"/>
+      <circle class="thr" style="animation-name:thrW" cx="25.1" cy="77.2" r="4.5" fill="#F8FAFC"/>
+      <circle class="thr sc" style="animation-name:thrGr" cx="25.1" cy="77.2" r="5" fill="none" stroke="#39FF88" stroke-width="1.5"/>
+      <circle class="thr sc" style="animation-name:thrG" cx="25.1" cy="77.2" r="4.5" fill="#39FF88" filter="url(#glow)"/>
+      <text class="thr" style="animation-name:thrLw" x="36.1" y="81.2" font-size="10" letter-spacing="1.5" fill="#F8FAFC">THREAT</text>
+      <text class="thr" style="animation-name:thrLg" x="36.1" y="81.2" font-size="10" letter-spacing="1.5" fill="#39FF88">BLOCKED ✓</text>
+    </g>
     <g class="pulse">
       <path d="M0 -24 L19 -16 V-1 C19 13 9 23 0 27 C-9 23 -19 13 -19 -1 V-16 Z" fill="#050B12" stroke="#39FF88" stroke-width="2"/>
       <path d="M-8 1 L-2 7 L9 -6" fill="none" stroke="#39FF88" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>

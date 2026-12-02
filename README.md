@@ -1,11 +1,11 @@
 <!--
 ================================================================================
-  README — harshagv · Cloud Cyber Enigma v3.3
+  README — harshagv · Cloud Cyber Enigma v3.4
   Palette   #050B12 → #07131A → #090D1E navy canvas · #39FF88 green accent
             #F8FAFC white text · #A4B4C4 subtle · #64748B muted   (src/scripts/theme.py)
   Static    src/banner/{hero,footer}.svg · src/imgs/{focus,stack}.svg · src/imgs/certs/*.svg
             ← python src/scripts/build_static.py
-  Live      stats · heatmap · writing-N · snake on the `output` branch
+  Live      hero (status bar) · stats · heatmap · writing-N · snake on the `output` branch
             ← .github/workflows/snake.yml (every 6h + on push)
   Themes    every card has a -light.svg twin, picked via <picture> on GitHub's light theme
   Writing   the WRITING block below is rewritten by the workflow from the Medium feed
@@ -15,8 +15,8 @@
 
 <a href="https://harshagv.me">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/banner/hero-light.svg" />
-    <img src="src/banner/hero.svg" width="100%" alt="Terminal banner. $ whoami → harsha g v. $ cat ./role → Cloud Security Engineer · DevSecOps SME · Zero Trust Advocate · Application Security Engineer. I build secure cloud systems that withstand threats." />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/hero-light.svg" />
+    <img src="https://raw.githubusercontent.com/harshagv/harshagv/output/hero.svg" width="100%" alt="Terminal banner. $ whoami → harsha g v. $ cat ./role → Cloud Security Engineer · DevSecOps SME · Zero Trust Advocate · Application Security Engineer. I build secure cloud systems that withstand threats. Live status bar: last push, streak and latest post." />
   </picture>
 </a>
 
@@ -42,6 +42,7 @@
 </p>
 
 ### `~/about`
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 Years in the digital trenches of **FinTech, crypto and banking**, hardening multi-cloud **(AWS / Azure)** and containerized platforms. I specialize in **Kubernetes security**, **secure SDLC enablement**, and building a pragmatic security posture from the ground up that stays resilient under adversarial pressure.
 
@@ -49,6 +50,7 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 
 <a name="exploring"></a>
 ### `~/exploring` &nbsp;<sub>next-generation cloud-native security</sub>
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/focus-light.svg" />
@@ -56,6 +58,7 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 </picture>
 
 ### `~/stack`
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/stack-light.svg" />
@@ -63,6 +66,7 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 </picture>
 
 ### `~/credentials`
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 <table>
   <tr>
@@ -85,6 +89,7 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 <sub>Every credential links to its verifiable badge · <a href="https://www.credly.com/users/harshagv/badges">all badges on Credly →</a></sub>
 
 ### `~/writing`
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 <!-- WRITING:START -->
 <a href="https://medium.com/@harshagv/the-privilege-escalation-play-a-practical-guide-to-suid-exploits-in-dvwa-f4c7afc58e61"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1-light.svg?v=7e93566b" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/writing-1.svg?v=7e93566b" width="100%" alt="The Privilege Escalation Play: A Practical Guide to SUID Exploits in DVWA — Feb 02, 2026" /></picture></a>
@@ -93,6 +98,7 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 <!-- WRITING:END -->
 
 ### `~/activity`
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/stats-light.svg" />

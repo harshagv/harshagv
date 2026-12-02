@@ -5,13 +5,16 @@
         --raw https://raw.githubusercontent.com/harshagv/harshagv/output
     python src/scripts/build_writing.py --sample --out-dir /tmp/prev --no-readme
 
-Writes writing-1.svg … writing-N.svg (each with a -light twin) and rewrites the
+Writes writing-1.svg … writing-N.svg (each with a -light twin) plus posts.json
+(read by build_static.py --live for the hero status bar), and rewrites the
 README between <!-- WRITING:START --> and <!-- WRITING:END --> so every row links
 to its post. Never fails the workflow: if the feed can't be read or is empty, a
 single "read on Medium" card is written instead. Pure stdlib.
 """
 import argparse
+import datetime as dt
 import email.utils
+import json
 import hashlib
 import os
 import re
@@ -20,7 +23,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(__file__))
-from theme import (ACCENT, MONO, MUTED, SANS, TEXT, card_clip, css_common,  # noqa: E402
+from theme import (ACCENT, BG, BORDER, MONO, MUTED, PANEL, SANS, TEXT, card_clip, css_common,  # noqa: E402
                    defs_common, esc, frame, overlay, reduced_motion, save_pair)
 
 MEDIUM_USER = "harshagv"
@@ -41,22 +44,74 @@ def fetch_posts():
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or PROFILE).split("?")[0]
         when = item.findtext("pubDate")
-        date = email.utils.parsedate_to_datetime(when).strftime("%b %d, %Y") if when else ""
+        pub = email.utils.parsedate_to_datetime(when) if when else None
+        date = pub.strftime("%b %d, %Y") if pub else ""
         tags = [c.text.strip() for c in item.findall("category") if c.text][:3]
         if title:
-            posts.append({"title": title, "link": link, "date": date, "tags": tags})
+            posts.append({"title": title, "link": link, "date": date, "tags": tags,
+                          "iso": pub.isoformat() if pub else ""})
     return posts[:MAX_POSTS]
 
 
 def sample_posts():
+    """Offline preview data. The first post is dated 'today' so the NEW badge shows."""
+    now = dt.datetime.now(dt.timezone.utc)
     return [
-        {"title": "Hardening Kubernetes with eBPF: runtime detection that actually scales",
-         "link": PROFILE, "date": "Nov 18, 2026", "tags": ["kubernetes", "ebpf", "security"]},
-        {"title": "Zero Trust for multi-cloud: identity is the new perimeter",
-         "link": PROFILE, "date": "Oct 02, 2026", "tags": ["zero-trust", "aws", "azure"]},
-        {"title": "Shift-left without the friction: a pragmatic secure SDLC",
-         "link": PROFILE, "date": "Aug 21, 2026", "tags": ["devsecops", "appsec"]},
+        {"title": "The Privilege Escalation Play: A Practical Guide to SUID Exploits in DVWA",
+         "link": PROFILE, "date": now.strftime("%b %d, %Y"), "iso": now.isoformat(),
+         "tags": ["privilege-escalation", "dvwa", "linux"]},
+        {"title": "Forging the Arsenal: Your Automated DVWA PenTest Lab using Kali VM",
+         "link": PROFILE, "date": "Feb 02, 2026", "iso": "2026-02-02T10:00:00+00:00", "tags": ["kali-linux", "pentesting"]},
+        {"title": "SSH & SCP Setup Between Host and VM (Ubuntu/Kali) Using VirtualBox",
+         "link": PROFILE, "date": "Aug 05, 2025", "iso": "2025-08-05T10:00:00+00:00", "tags": ["ssh", "virtualbox"]},
     ]
+
+
+# Topic icon per post, picked from title + tags (first match wins), drawn on a 24-unit grid.
+TOPICS = [
+    ("escalate", ("privilege", "escalation", "suid", "sudo", "root")),
+    ("key", ("ssh", "scp", "key", "crypt", "pki", "tls", "certificate")),
+    ("wheel", ("kubernetes", "k8s", "container", "docker", "helm")),
+    ("cloud", ("aws", "azure", "cloud", "gcp", "serverless")),
+    ("terminal", ("lab", "kali", "dvwa", "pentest", "linux", "vm", "terminal", "bash", "automat")),
+    ("lock", ("zero trust", "zero-trust", "iam", "identity", "auth", "secret")),
+]
+ICONS = {
+    "escalate": ["M4 20h5v-5h5v-5h5", "M14.5 4H20v5.5", "M20 4l-6.5 6.5"],
+    "key": ["M12 15a4 4 0 1 1-8 0a4 4 0 1 1 8 0", "M10.8 12.2L19 4", "M15.5 7.5l2.2 2.2", "M18 5l2 2"],
+    "wheel": ["M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18", "M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7", "M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"],
+    "cloud": ["M6.5 19a4.5 4.5 0 0 1-.42-8.98A6 6 0 0 1 17.7 8.6 4.5 4.5 0 0 1 18 19H6.5z"],
+    "terminal": ["M3 5h18v14H3z", "M7 10l3 2.2-3 2.2", "M12.5 15H17"],
+    "lock": ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3", "M12 14.5v2.5"],
+    "shield": ["M12 2l8 3.2V11c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5.2z", "M8.5 12l2.5 2.5 4.5-5"],
+    "medium": ["M4 6h16v12H4z", "M7 9.5l2.5 5 2.5-5 2.5 5 2.5-5"],
+}
+
+
+def topic(post):
+    hay = (post["title"] + " " + " ".join(post.get("tags", []))).lower()
+    for name, words in TOPICS:
+        if any(w in hay for w in words):
+            return name
+    return "shield"
+
+
+def wrap(text, width):
+    """One line if it fits; otherwise two balanced lines (split at the space nearest
+    the middle, so neither line is a one-word stub). The second line is clipped if needed."""
+    if len(text) <= width:
+        return [text]
+    spaces = [i for i, ch in enumerate(text) if ch == " "]
+    fits = [i for i in spaces if i <= width] or spaces[:1]
+    cut = min(fits, key=lambda i: abs(i - len(text) / 2)) if fits else width
+    return [text[:cut].rstrip(), clip(text[cut:].strip(), width)]
+
+
+def is_new(post, days=30):
+    try:
+        return (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(post["iso"])).days <= days
+    except Exception:
+        return False
 
 
 def clip(s, n):
@@ -65,21 +120,43 @@ def clip(s, n):
 
 def row(i, post):
     """One linked row. `post` is None for the 'read on Medium' fallback card."""
-    W, H = 1000, 96
+    W = 1000
     d = .1 + i * .15
     if post:
-        idx, title = f"{i + 1:02d}", clip(post["title"], 70)
+        idx, lines = f"{i + 1:02d}", wrap(post["title"], 74)
         meta = " · ".join([post["date"]] + post["tags"]).upper()
-        cta = "read"
+        cta, icon, new = "read", topic(post), is_new(post)
     else:
-        idx, title, meta, cta = "→", "Read my articles on Medium", PROFILE.replace("https://", "").upper(), "open"
+        idx, lines, meta = "→", ["Read my articles on Medium"], PROFILE.replace("https://", "").upper()
+        cta, icon, new = "open", "medium", False
+    H = 96 + 26 * (len(lines) - 1)
+    ty = 44 if len(lines) == 1 else 40
+    my = ty + 26 * (len(lines) - 1) + 28
+    title = " ".join(lines)
+    paths = "".join(f'<path class="draw" pathLength="100" style="animation-delay:{d + .25 + k * .12:.2f}s" d="{p}"/>'
+                    for k, p in enumerate(ICONS[icon]))
+    badge = ""
+    if new:
+        bx = 132 + len(meta) * 12 * .6 + len(meta) * 1.2 + 14
+        badge = f"""
+    <g class="newb">
+      <rect x="{bx:.1f}" y="{my - 13}" width="44" height="18" rx="9" fill="{ACCENT}"/>
+      <text x="{bx + 22:.1f}" y="{my}" font-size="10.5" font-weight="700" fill="{BG}" text-anchor="middle" letter-spacing="1.5">NEW</text>
+    </g>"""
     css = css_common(H) + f"""
       @keyframes barIn {{ from {{ transform: scaleY(0); }} to {{ transform: scaleY(1); }} }}
       .bar {{ transform-box: fill-box; transform-origin: 50% 0; animation: barIn .6s cubic-bezier(.2,.7,.2,1) {d:.2f}s both; }}
       @keyframes nudge {{ 0%, 60%, 100% {{ transform: translateX(0); }} 75% {{ transform: translateX(5px); }} }}
-      .arrow {{ animation: nudge 2.6s ease-in-out {d + .8:.2f}s infinite; }}"""
+      .arrow {{ animation: nudge 2.6s ease-in-out {d + .8:.2f}s infinite; }}
+      @keyframes draw {{ from {{ stroke-dashoffset: 100; }} to {{ stroke-dashoffset: 0; }} }}
+      .draw {{ stroke-dasharray: 100; animation: draw .8s cubic-bezier(.6,0,.2,1) both; }}
+      @keyframes newGlow {{ 0%, 100% {{ opacity: .75; }} 50% {{ opacity: 1; }} }}
+      .newb {{ animation: newGlow 1.6s ease-in-out infinite; filter: url(#glow); }}"""
+    title_svg = "".join(
+        f'<text x="132" y="{ty + 26 * k}" font-family="{SANS}" font-size="20" font-weight="650" fill="{TEXT}" letter-spacing="-.3">{esc(ln)}</text>'
+        for k, ln in enumerate(lines))
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t" font-family="{MONO}">
-  <title id="t">{esc(title)} — {esc(meta)}</title>
+  <title id="t">{esc(title)} — {esc(meta)}{" — new" if new else ""}</title>
   <defs>
     {defs_common()}
     {card_clip(W, H, 14)}
@@ -89,10 +166,14 @@ def row(i, post):
   {frame(W, H, 14)}
   <rect class="bar" x="0" y="0" width="4" height="{H}" fill="{ACCENT}" clip-path="url(#card)"/>
   <g class="fade" style="animation-delay:{d:.2f}s">
-    <text x="28" y="44" font-size="15" font-weight="700" fill="{ACCENT}">{esc(idx)}</text>
-    <text x="72" y="44" font-family="{SANS}" font-size="20" font-weight="650" fill="{TEXT}" letter-spacing="-.3">{esc(title)}</text>
-    <text x="72" y="72" font-size="12" fill="{MUTED}" letter-spacing="1.2">{esc(meta)}</text>
-    <text x="{W - 28}" y="52" font-size="14" fill="{ACCENT}" text-anchor="end">{cta} <tspan class="arrow">→</tspan></text>
+    <text x="28" y="{H / 2 + 5:.1f}" font-size="15" font-weight="700" fill="{ACCENT}">{esc(idx)}</text>
+    <g transform="translate(88 {H / 2:.1f})">
+      <circle r="23" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.5"/>
+      <g transform="translate(-12 -12)" fill="none" stroke="{ACCENT}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{paths}</g>
+    </g>
+    {title_svg}
+    <text x="132" y="{my}" font-size="12" fill="{MUTED}" letter-spacing="1.2">{esc(meta)}</text>{badge}
+    <text x="{W - 28}" y="{H / 2 + 5:.1f}" font-size="14" fill="{ACCENT}" text-anchor="end">{cta} <tspan class="arrow">→</tspan></text>
   </g>
   {overlay(W, H, 14, beam=False)}
 </svg>
@@ -150,6 +231,8 @@ def main():
             posts = []
     for i, p in enumerate(posts or [None]):
         save_pair(os.path.join(a.out_dir, f"writing-{i + 1}.svg"), row(i, p))
+    with open(os.path.join(a.out_dir, "posts.json"), "w", encoding="utf-8") as f:   # feeds the hero status bar
+        json.dump(posts, f, indent=2)
     if not a.no_readme:
         update_readme(a.readme, readme_block(posts, a.raw.rstrip("/")))
 
