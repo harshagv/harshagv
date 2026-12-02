@@ -5,8 +5,8 @@
         --raw https://raw.githubusercontent.com/harshagv/harshagv/output
     python src/scripts/build_writing.py --sample --out-dir /tmp/prev --no-readme
 
-Writes writing-1.svg … writing-N.svg (each with a -light twin) plus posts.json
-(read by build_static.py --live for the hero status bar), and rewrites the
+Writes writing-1.svg … writing-N.svg (each with a -light twin) plus posts.json, then
+builds the live hero (hero.svg) from live.json + posts.json, and rewrites the
 README between <!-- WRITING:START --> and <!-- WRITING:END --> so every row links
 to its post. Never fails the workflow: if the feed can't be read or is empty, a
 single "read on Medium" card is written instead. Pure stdlib.
@@ -212,6 +212,20 @@ def update_readme(path, block):
         print(f"{path}: writing block unchanged")
 
 
+def build_live_hero(out_dir):
+    """Build the hero with its live status bar as soon as live.json (from build_stats.py)
+    and posts.json exist. Doing it here means the hero is built by a step every version of
+    the workflow already runs. Never fails the run."""
+    if not os.path.exists(os.path.join(out_dir, "live.json")):
+        print("no live.json yet; skipping live hero")
+        return
+    try:
+        import build_static
+        build_static.write(out_dir, "hero.svg", build_static.hero(build_static.load_live(out_dir)))
+    except Exception as e:
+        print(f"live hero not built ({e})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="dist")
@@ -233,6 +247,7 @@ def main():
         save_pair(os.path.join(a.out_dir, f"writing-{i + 1}.svg"), row(i, p))
     with open(os.path.join(a.out_dir, "posts.json"), "w", encoding="utf-8") as f:   # feeds the hero status bar
         json.dump(posts, f, indent=2)
+    build_live_hero(a.out_dir)
     if not a.no_readme:
         update_readme(a.readme, readme_block(posts, a.raw.rstrip("/")))
 
