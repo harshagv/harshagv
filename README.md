@@ -64,10 +64,10 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 
 Two multi-agent products I designed and built end to end. The agents scan, draft and fix; nothing reaches a live system until a named human approves it.
 
-<a href="https://patchwarden.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden.svg" width="100%" alt="Patchwarden: five agents that find, fix and watch PHP sites exposed to PHP2Shell; the site owner approves every change." /></picture></a>
+<a href="https://patchwarden.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden-light.svg?v=2" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden.svg?v=2" width="100%" alt="Patchwarden: five agents that find, fix and watch PHP sites exposed to PHP2Shell; the site owner approves every change." /></picture></a>
 <p align="right"><a href="https://patchwarden.harshagv.me"><kbd>↗ patchwarden.harshagv.me</kbd></a> <a href="https://github.com/harshagv/patchwarden"><kbd>&lt;/&gt; source</kbd></a></p>
 
-<a href="https://lodgr.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr.svg" width="100%" alt="Lodgr: eight agents that prepare work for CA and CPA practices; a qualified human signs every draft." /></picture></a>
+<a href="https://lodgr.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr-light.svg?v=2" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr.svg?v=2" width="100%" alt="Lodgr: eight agents that prepare work for CA and CPA practices; a qualified human signs every draft." /></picture></a>
 <p align="right"><a href="https://lodgr.harshagv.me"><kbd>↗ lodgr.harshagv.me</kbd></a> <a href="https://github.com/harshagv/lodgr"><kbd>&lt;/&gt; source</kbd></a></p>
 
 
