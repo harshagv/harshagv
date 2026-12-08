@@ -35,6 +35,7 @@
 <p align="center">
   <a href="#about"><kbd>~/about</kbd></a> ·
   <a href="#exploring"><kbd>~/exploring</kbd></a> ·
+  <a href="#agents"><kbd>~/agents</kbd></a> ·
   <a href="#stack"><kbd>~/stack</kbd></a> ·
   <a href="#credentials"><kbd>~/credentials</kbd></a> ·
   <a href="#writing"><kbd>~/writing</kbd></a> ·
@@ -56,6 +57,19 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/focus-light.svg" />
   <img src="src/imgs/focus.svg" width="100%" alt="Currently exploring: eBPF for runtime defense · Agentic AI for autonomous response · PQC + FHE for post-quantum privacy · Blockchain for immutable audit trails." />
 </picture>
+
+<a name="agents"></a>
+### `~/agents --supervised` &nbsp;<sub>autonomous where it's safe, accountable where it matters</sub>
+<picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
+
+Two multi-agent products I designed and built end to end. The agents scan, draft and fix; nothing reaches a live system until a named human approves it.
+
+<a href="https://patchwarden.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden.svg" width="100%" alt="Patchwarden: five agents that find, fix and watch PHP sites exposed to PHP2Shell; the site owner approves every change." /></picture></a>
+<p align="right"><a href="https://patchwarden.harshagv.me"><kbd>↗ patchwarden.harshagv.me</kbd></a> <a href="https://github.com/harshagv/patchwarden"><kbd>&lt;/&gt; source</kbd></a></p>
+
+<a href="https://lodgr.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr.svg" width="100%" alt="Lodgr: eight agents that prepare work for CA and CPA practices; a qualified human signs every draft." /></picture></a>
+<p align="right"><a href="https://lodgr.harshagv.me"><kbd>↗ lodgr.harshagv.me</kbd></a> <a href="https://github.com/harshagv/lodgr"><kbd>&lt;/&gt; source</kbd></a></p>
+
 
 ### `~/stack`
 <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>

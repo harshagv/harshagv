@@ -419,6 +419,12 @@ def main():
     with open(os.path.join(a.out_dir, "live.json"), "w", encoding="utf-8") as f:
         json.dump(live, f, indent=2)
     print(f"wrote {os.path.join(a.out_dir, 'live.json')}")
+    # Agentic AI project cards (live repo activity). Runs here so the workflow file needn't change.
+    try:
+        import build_projects
+        build_projects.build_all(a.out_dir, token=None if a.sample else os.environ.get("GITHUB_TOKEN"), sample=a.sample)
+    except Exception as e:
+        print(f"project cards not built ({e})")
 
 
 if __name__ == "__main__":
