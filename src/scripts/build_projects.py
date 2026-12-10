@@ -40,6 +40,20 @@ PROJECTS = [
         "icon": "shield",
     },
     {
+        "key": "artex-mirage", "name": "ARTEX Mirage", "repo": "harshagv/artex-mirage",
+        "site": "https://artex-mirage.harshagv.me",
+        "tagline": "Deceive. Detect. Challenge. Harden.",
+        "pitch": "Autonomous cyber deception and adversarial security validation: honeypots, simulated attacks on an isolated ARTEX lab, and defences it hardens itself.",
+        "domain": "CYBER DECEPTION · ADVERSARIAL VALIDATION",
+        "status": "IN BUILD",
+        "agents": ["Honeypot", "Research", "QA", "Remediation", "QA re-check"],
+        "gate_title": "INDEPENDENT QA", "gate": "no team grades itself", "stamp": "VERIFIED",
+        "guard": "isolated networks",
+        "facts": ["8 emulators", "3 isolated teams", "hash-chained evidence", "Go"],
+        "rules": ["no egress, no published ports", "emulators execute nothing", "synthetic data only"],
+        "icon": "mask",
+    },
+    {
         "key": "lodgr", "name": "Lodgr", "repo": "harshagv/lodgr",
         "site": "https://lodgr.harshagv.me",
         "tagline": "Agents prepare. You sign.",
@@ -58,6 +72,7 @@ PROJECTS = [
 ICON = {
     "shield": ["M12 2l8 3.2V11c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5.2z", "M8.5 12l2.5 2.5 4.5-5"],
     "ledger": ["M5 3h11l3 3v15H5z", "M8.5 9h7M8.5 13h7M8.5 17h4"],
+    "mask": ["M4 4.5c5.3 1.6 10.7 1.6 16 0V12c0 5-3.6 8.5-8 8.5S4 17 4 12z", "M7.6 10.4c.9-.7 2-.7 2.9 0M13.5 10.4c.9-.7 2-.7 2.9 0", "M9 15.2c1.8 1.3 4.2 1.3 6 0"],
 }
 
 
@@ -94,6 +109,8 @@ def sample_live():
     return {
         "patchwarden": {"commits": 312, "stars": 4, "sha": "e356880", "date": "2026-12-07T01:36:33Z",
                         "headline": "chore: remove bundled security-audit skill copy"},
+        "artex-mirage": {"commits": 64, "stars": 0, "sha": "5760feb", "date": "2026-12-10T06:30:10Z",
+                         "headline": "Merge site: ARTEX Mirage platform overview"},
         "lodgr": {"commits": 486, "stars": 2, "sha": "554e56c", "date": "2026-12-08T06:03:33Z",
                   "headline": "site: M5 marketing site (Astro) with status, trust and calendar generated from code and tests"},
     }
@@ -266,17 +283,18 @@ def card_a(p, lv, idx):
     while rules and tw("↳ " + " · ".join(rules), 10.5, .63) > gx1 - gx0:   # drop rules until the line fits
         rules.pop()
     rules_txt = " · ".join(rules)
+    gate_title, stamp = p.get("gate_title", "HUMAN SIGN-OFF"), p.get("stamp", "APPROVED")
     b.append(f"""
   <g class="fade" style="animation-delay:.9s">
     <rect x="{gx0}" y="{gy}" width="{gx1 - gx0}" height="40" rx="10" fill="{ACCENT}" fill-opacity=".07" stroke="{ACCENT}" stroke-width="1.4" stroke-dasharray="5 4"/>
     {icon_svg("shield", gx0 + 14, gy + 9, .92, 1.0)}
-    <text x="{gx0 + 44}" y="{gy + 25}" font-size="12" font-weight="700" fill="{ACCENT}" letter-spacing="1.6">HUMAN SIGN-OFF</text>
-    <text x="{gx0 + 44 + tw('HUMAN SIGN-OFF', 12) + 30:.1f}" y="{gy + 25}" font-size="12" fill="{SUBTLE}">{esc(p["gate"])}</text>
+    <text x="{gx0 + 44}" y="{gy + 25}" font-size="12" font-weight="700" fill="{ACCENT}" letter-spacing="1.6">{esc(gate_title)}</text>
+    <text x="{gx0 + 44 + tw(gate_title, 12) + 1.6 * len(gate_title) + 8:.1f}" y="{gy + 25}" font-size="12" fill="{SUBTLE}">{esc(p["gate"])}</text>
   </g>
   <text class="fade" style="animation-delay:1s" x="{gx0 + 4}" y="{gy + 62}" font-size="10.5" fill="{MUTED}" letter-spacing=".3">↳ {esc(rules_txt)}</text>
   <g class="stamp" style="animation:stamp {cycle}s ease-out {start + fr[-1] * cycle:.2f}s infinite">
     <rect x="{gx1 - 112}" y="{gy + 8}" width="100" height="24" rx="12" fill="{ACCENT}"/>
-    <text x="{gx1 - 62}" y="{gy + 24.5}" font-size="11" font-weight="700" fill="{BG}" text-anchor="middle" letter-spacing="1.3">✓ APPROVED</text>
+    <text x="{gx1 - 62}" y="{gy + 24.5}" font-size="11" font-weight="700" fill="{BG}" text-anchor="middle" letter-spacing="1.3">✓ {esc(stamp)}</text>
   </g>
   <circle class="tok tokA{idx}" r="5.5" fill="{TEXT}" filter="url(#glow)"/>""")
 
@@ -290,8 +308,8 @@ def card_a(p, lv, idx):
     <text x="32" y="{sy + 14}" font-size="12" xml:space="preserve"><tspan fill="{ACCENT}">● </tspan><tspan fill="{MUTED}">{esc(label)} </tspan><tspan fill="{TEXT}">{esc(val)}</tspan>{f'<tspan fill="{MUTED}">  │  {esc(tail)}</tspan>' if tail else ''}</text>
     <text x="{W - 32}" y="{sy + 14}" font-size="12" fill="{ACCENT}" text-anchor="end">{esc(host)}</text>
   </g>""")
-    desc = (f"{p['name']}: {p['tagline']} {p['pitch']} Agents: {', '.join(p['agents'])}; every change needs human sign-off "
-            f"({p['gate']}, {p['guard']}). Status: {p['status'].lower()}.")
+    desc = (f"{p['name']}: {p['tagline']} {p['pitch']} Pipeline: {', '.join(p['agents'])}; then "
+            f"{p.get('gate_title', 'human sign-off').lower()} ({p['gate']}, {p['guard']}). Status: {p['status'].lower()}.")
     return svg_doc(W, H, p["name"], desc, "".join(css), "".join(b))
 
 
@@ -350,13 +368,13 @@ def card_b(p, lv, idx):
   </g>
   <g class="stamp" style="animation:stamp {cycle}s ease-out {start + fr[-1] * cycle:.2f}s infinite">
     <rect x="{gx:.1f}" y="{y}" width="{gw:.1f}" height="{h}" rx="12" fill="{ACCENT}"/>
-    <text x="{gx + gw / 2:.1f}" y="{y + 16}" font-size="{fs}" font-weight="700" fill="{BG}" text-anchor="middle">✓ APPROVED</text>
+    <text x="{gx + gw / 2:.1f}" y="{y + 16}" font-size="{fs}" font-weight="700" fill="{BG}" text-anchor="middle">✓ {esc(p.get("stamp", "APPROVED"))}</text>
   </g>""")
     label, val, tail = live_line(p, lv, 118)
     b.append(f'\n  <text class="fade" style="animation-delay:1s" x="{nx}" y="{H - 16}" font-size="11.5" xml:space="preserve">'
              f'<tspan fill="{ACCENT}">● </tspan><tspan fill="{MUTED}">{esc(label)} </tspan><tspan fill="{SUBTLE}">{esc(val)}</tspan>'
              + (f'<tspan fill="{MUTED}">  │  {esc(tail)}</tspan>' if tail else "") + '</text>')
-    desc = f"{p['name']}: {p['tagline']} Agents: {', '.join(p['agents'])}, then human sign-off ({p['gate']}). Status: {p['status'].lower()}."
+    desc = f"{p['name']}: {p['tagline']} Pipeline: {', '.join(p['agents'])}, then {p.get('gate_title', 'human sign-off').lower()} ({p['gate']}). Status: {p['status'].lower()}."
     return svg_doc(W, H, p["name"], desc, "".join(css), "".join(b), rx=14)
 
 
@@ -368,10 +386,9 @@ def card_c(projects, live):
     cycle = 8.0
     css = [SHARED_CSS, LIT_KF]
     b = []
-    n_agents = sum(len(p["agents"]) for p in projects)
     b.append(f"""
   <text x="28" y="42" font-size="15" xml:space="preserve"><tspan fill="{ACCENT}">$ </tspan><tspan fill="{TEXT}">ls ~/agents --supervised</tspan></text>
-  <text x="{W - 28}" y="42" font-size="12" fill="{MUTED}" text-anchor="end" letter-spacing="1">{len(projects)} systems · {n_agents} agents · <tspan fill="{ACCENT}">1 rule: a human signs</tspan></text>""")
+  <text x="{W - 28}" y="42" font-size="12" fill="{MUTED}" text-anchor="end" letter-spacing="1">{len(projects)} systems · <tspan fill="{ACCENT}">1 rule: no agent approves its own work</tspan></text>""")
     gcx = W - 118
     gcy = top + lane_h * len(projects) / 2 - 6
     lx0, lx1 = 262, gcx - 120
@@ -416,7 +433,7 @@ def card_c(projects, live):
     <circle cx="{gcx}" cy="{gcy}" r="50" fill="none" stroke="{ACCENT}" stroke-opacity=".25" stroke-dasharray="4 6" class="spin" style="transform-origin:{gcx}px {gcy}px"/>
     <circle cx="{gcx}" cy="{gcy}" r="38" fill="{PANEL}" stroke="{ACCENT}" stroke-width="2"/>
     {icon_svg("shield", gcx - 17, gcy - 18, 1.45, 1.0)}
-    <text x="{gcx}" y="{gcy + 58}" font-size="11.5" font-weight="700" fill="{ACCENT}" text-anchor="middle" letter-spacing="1.8">HUMAN SIGN-OFF</text>
+    <text x="{gcx}" y="{gcy + 58}" font-size="11.5" font-weight="700" fill="{ACCENT}" text-anchor="middle" letter-spacing="1.8">SIGN-OFF</text>
   </g>""")
     css.append("\n      .spin { animation: spin 24s linear infinite; }")
     # live lines
@@ -427,7 +444,7 @@ def card_c(projects, live):
         b.append(f'\n  <text class="fade" style="animation-delay:{1.1 + li * .1:.2f}s" x="28" y="{ly + 20 + li * 24}" font-size="11.5" xml:space="preserve">'
                  f'<tspan fill="{ACCENT}">● </tspan><tspan fill="{TEXT}">{esc(p["key"])}</tspan><tspan fill="{MUTED}">  {esc(label)} </tspan>'
                  f'<tspan fill="{SUBTLE}">{esc(val)}</tspan>' + (f'<tspan fill="{MUTED}">  │  {esc(tail)}</tspan>' if tail else "") + '</text>')
-    desc = ("Two agent systems as lanes merging into one human sign-off gate. "
+    desc = (f"{len(projects)} agent systems as lanes merging into one sign-off gate: no agent approves its own work. "
             + " ".join(f"{p['name']} ({p['tagline']}): {', '.join(p['agents'])}." for p in projects))
     return svg_doc(W, H, "Agentic AI projects", desc, "".join(css), "".join(b))
 

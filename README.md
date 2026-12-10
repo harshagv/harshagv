@@ -62,10 +62,13 @@ Years in the digital trenches of **FinTech, crypto and banking**, hardening mult
 ### `~/agents --supervised` &nbsp;<sub>autonomous where it's safe, accountable where it matters</sub>
 <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/master/src/imgs/divider-light.svg" /><img src="src/imgs/divider.svg" width="100%" alt="" /></picture>
 
-Two multi-agent products I designed and built end to end. The agents scan, draft and fix; nothing reaches a live system until a named human approves it.
+Three multi-agent systems I designed and built end to end. They scan, patch, deceive, attack and draft, and none of them approves its own work: a site owner, an independent QA team or a qualified accountant signs off first.
 
 <a href="https://patchwarden.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden-light.svg?v=2" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-patchwarden.svg?v=2" width="100%" alt="Patchwarden: five agents that find, fix and watch PHP sites exposed to PHP2Shell; the site owner approves every change." /></picture></a>
 <p align="right"><a href="https://patchwarden.harshagv.me"><kbd>↗ patchwarden.harshagv.me</kbd></a> <a href="https://github.com/harshagv/patchwarden"><kbd>&lt;/&gt; source</kbd></a></p>
+
+<a href="https://artex-mirage.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-artex-mirage-light.svg" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-artex-mirage.svg" width="100%" alt="ARTEX Mirage: autonomous cyber deception and adversarial security validation. Deceive. Detect. Challenge. Harden. Honeypots, simulated attacks on an isolated lab, and independent QA that no team can bypass." /></picture></a>
+<p align="right"><a href="https://artex-mirage.harshagv.me"><kbd>↗ artex-mirage.harshagv.me</kbd></a> <a href="https://github.com/harshagv/artex-mirage"><kbd>&lt;/&gt; source</kbd></a></p>
 
 <a href="https://lodgr.harshagv.me"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr-light.svg?v=2" /><img src="https://raw.githubusercontent.com/harshagv/harshagv/output/project-a-lodgr.svg?v=2" width="100%" alt="Lodgr: eight agents that prepare work for CA and CPA practices; a qualified human signs every draft." /></picture></a>
 <p align="right"><a href="https://lodgr.harshagv.me"><kbd>↗ lodgr.harshagv.me</kbd></a> <a href="https://github.com/harshagv/lodgr"><kbd>&lt;/&gt; source</kbd></a></p>
