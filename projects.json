@@ -1,0 +1,23 @@
+{
+  "patchwarden": {
+    "commits": 5,
+    "stars": 0,
+    "headline": "chore: remove bundled security-audit skill copy",
+    "sha": "e356880",
+    "date": "2026-12-07T01:36:33Z"
+  },
+  "artex-mirage": {
+    "commits": 140,
+    "stars": 0,
+    "headline": "Merge P9c: B-scope-input-cap bounded-input scenario",
+    "sha": "805c98e",
+    "date": "2026-12-11T16:44:31Z"
+  },
+  "lodgr": {
+    "commits": 149,
+    "stars": 0,
+    "headline": "issues: resolve ISS-0051 (admission 9a3cd19); file ISS-0052 (answer s\u2026",
+    "sha": "23f0cc1",
+    "date": "2026-12-12T05:12:43Z"
+  }
+}
