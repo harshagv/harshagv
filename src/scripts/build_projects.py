@@ -54,6 +54,35 @@ PROJECTS = [
         "icon": "mask",
     },
     {
+        "key": "cerberus-warden", "name": "Cerberus Warden", "repo": "harshagv/cerberus-warden",
+        "site": "https://cerberus-warden.harshagv.me",
+        "tagline": "Three heads, one gate.",
+        "pitch": "A model-agnostic, three-team multi-agent system that turns a coding agent into an authorization-first security-validation platform.",
+        "domain": "AUTHORIZED SECURITY VALIDATION · ANY LLM",
+        "status": "V1 SHIPPED",
+        "agents": ["Signed scope", "Emulate", "Exploit", "Remediate", "Re-test"],
+        "gate_title": "RE-TEST GATE", "gate": "exploit stops firing", "stamp": "FIX HOLDS",
+        "guard": "kill switch",
+        "facts": ["3 agent teams", "any LLM, or none", "6 emulator ranges", "MIT"],
+        "rules": ["live targets need human approval", "signed scope or no run", "hash-chained audit"],
+        "icon": "gate",
+    },
+    {
+        "key": "cyber-incident-ledger", "name": "Cyber Incident Ledger", "repo": "harshagv/cyber-incident-ledger",
+        "site": "https://cyber-incident-ledger.harshagv.me",
+        "kind": "OPEN DATA",
+        "tagline": "Every major cyber incident. Sourced.",
+        "pitch": "An open, sourced record of major cybersecurity incidents, from the Morris Worm to this week's advisories. It updates itself from official feeds.",
+        "domain": "DATA CC BY 4.0 · CODE MIT",
+        "status": "LIVE",
+        "agents": ["Collect", "Enrich", "Dedupe", "Criteria", "Score", "Validate"],
+        "gate_title": "EVIDENCE GATE", "gate": "Tier 1/2 source only", "stamp": "CONFIRMED",
+        "guard": "news never confirms",
+        "facts": ["1988 → today", "tiered sources", "self-updating", "open data"],
+        "rules": ["news never confirms", "severity computed, not judged", "no leaked data, ever"],
+        "icon": "book",
+    },
+    {
         "key": "lodgr", "name": "Lodgr", "repo": "harshagv/lodgr",
         "site": "https://lodgr.harshagv.me",
         "tagline": "Agents prepare. You sign.",
@@ -72,6 +101,8 @@ PROJECTS = [
 ICON = {
     "shield": ["M12 2l8 3.2V11c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5.2z", "M8.5 12l2.5 2.5 4.5-5"],
     "ledger": ["M5 3h11l3 3v15H5z", "M8.5 9h7M8.5 13h7M8.5 17h4"],
+    "gate": ["M5 21V11a7 7 0 0 1 14 0v10", "M9 21v-5.5h6V21", "M8.5 8.5h.01M12 6.8h.01M15.5 8.5h.01"],
+    "book": ["M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z", "M4 20.5A2.5 2.5 0 0 0 6.5 23H19v-5", "M8 7.5h7M8 11h5"],
     "mask": ["M4 4.5c5.3 1.6 10.7 1.6 16 0V12c0 5-3.6 8.5-8 8.5S4 17 4 12z", "M7.6 10.4c.9-.7 2-.7 2.9 0M13.5 10.4c.9-.7 2-.7 2.9 0", "M9 15.2c1.8 1.3 4.2 1.3 6 0"],
 }
 
@@ -111,6 +142,10 @@ def sample_live():
                         "headline": "chore: remove bundled security-audit skill copy"},
         "artex-mirage": {"commits": 64, "stars": 0, "sha": "5760feb", "date": "2026-12-10T06:30:10Z",
                          "headline": "Merge site: ARTEX Mirage platform overview"},
+        "cerberus-warden": {"commits": 41, "stars": 0, "sha": "9f29cbd", "date": "2026-12-18T12:08:25Z",
+                            "headline": "Add GitHub Pages deploy workflow for the static site"},
+        "cyber-incident-ledger": {"commits": 230, "stars": 1, "sha": "f5c2762", "date": "2026-12-17T22:01:32Z",
+                                  "headline": "data: +3 new, 2 updated (sources ok 14/15)"},
         "lodgr": {"commits": 486, "stars": 2, "sha": "554e56c", "date": "2026-12-08T06:03:33Z",
                   "headline": "site: M5 marketing site (Astro) with status, trust and calendar generated from code and tests"},
     }
@@ -177,7 +212,7 @@ def icon_svg(name, x, y, scale=1.0, delay=.3):
 
 
 def status_chip(x, y, text, anchor="start"):
-    w = tw(text, 11) + 30
+    w = tw(text, 11) + 1.3 * len(text) + 28        # include the letter spacing
     x0 = x if anchor == "start" else x - w
     return (f'<g><rect x="{x0:.1f}" y="{y - 14}" width="{w:.1f}" height="20" rx="10" fill="none" stroke="{ACCENT}" stroke-width="1.2"/>'
             f'<circle class="pulse" cx="{x0 + 11:.1f}" cy="{y - 4}" r="3" fill="{ACCENT}"/>'
@@ -224,9 +259,9 @@ def card_a(p, lv, idx):
     css = [SHARED_CSS, LIT_KF]
     b = []
     # left column
-    chip, _ = status_chip(32, 46, p["status"])
+    chip, chip_w = status_chip(32, 46, p["status"])
     b.append(f'\n  <g class="fade" style="animation-delay:.1s">{chip}'
-             f'<text x="{32 + tw(p["status"], 11) + 44:.1f}" y="46" font-size="11" fill="{MUTED}" letter-spacing="1.5">0{idx + 1} / AGENTIC AI</text></g>')
+             f'<text x="{32 + chip_w + 12:.1f}" y="46" font-size="11" fill="{MUTED}" letter-spacing="1.5">0{idx + 1} / {esc(p.get("kind", "AGENTIC AI"))}</text></g>')
     b.append(f'\n  <g class="fade" style="animation-delay:.2s">{icon_svg(p["icon"], 32, 66, 1.45)}'
              f'<text x="78" y="96" font-family="{SANS}" font-size="38" font-weight="750" fill="{TEXT}" letter-spacing="-1">{esc(p["name"])}</text></g>')
     tl = wrap(p["tagline"], 44)
@@ -284,6 +319,10 @@ def card_a(p, lv, idx):
         rules.pop()
     rules_txt = " · ".join(rules)
     gate_title, stamp = p.get("gate_title", "HUMAN SIGN-OFF"), p.get("stamp", "APPROVED")
+    stamp_w = tw("✓ " + stamp, 11) + 1.3 * (len(stamp) + 2) + 22
+    gate_end = gx0 + 44 + tw(gate_title, 12) + 1.6 * len(gate_title) + 8 + tw(p["gate"], 12)
+    if gate_end > gx1 - stamp_w - 16:
+        print(f"warning: {p['key']} gate text overlaps its stamp; shorten 'gate'")
     b.append(f"""
   <g class="fade" style="animation-delay:.9s">
     <rect x="{gx0}" y="{gy}" width="{gx1 - gx0}" height="40" rx="10" fill="{ACCENT}" fill-opacity=".07" stroke="{ACCENT}" stroke-width="1.4" stroke-dasharray="5 4"/>
@@ -293,15 +332,15 @@ def card_a(p, lv, idx):
   </g>
   <text class="fade" style="animation-delay:1s" x="{gx0 + 4}" y="{gy + 62}" font-size="10.5" fill="{MUTED}" letter-spacing=".3">↳ {esc(rules_txt)}</text>
   <g class="stamp" style="animation:stamp {cycle}s ease-out {start + fr[-1] * cycle:.2f}s infinite">
-    <rect x="{gx1 - 112}" y="{gy + 8}" width="100" height="24" rx="12" fill="{ACCENT}"/>
-    <text x="{gx1 - 62}" y="{gy + 24.5}" font-size="11" font-weight="700" fill="{BG}" text-anchor="middle" letter-spacing="1.3">✓ {esc(stamp)}</text>
+    <rect x="{gx1 - 12 - stamp_w:.1f}" y="{gy + 8}" width="{stamp_w:.1f}" height="24" rx="12" fill="{ACCENT}"/>
+    <text x="{gx1 - 12 - stamp_w / 2:.1f}" y="{gy + 24.5}" font-size="11" font-weight="700" fill="{BG}" text-anchor="middle" letter-spacing="1.3">✓ {esc(stamp)}</text>
   </g>
   <circle class="tok tokA{idx}" r="5.5" fill="{TEXT}" filter="url(#glow)"/>""")
 
     # live strip
     sy = H - 42
-    label, val, tail = live_line(p, lv, 92)
     host = p["site"].replace("https://", "") + " ↗"
+    label, val, tail = live_line(p, lv, int((W - 64) / (12 * .6)) - len(host) - 8)
     b.append(f"""
   <g class="fade" style="animation-delay:1.1s">
     <path d="M24 {sy - 10}H{W - 24}" stroke="{BORDER}"/>
