@@ -1,0 +1,37 @@
+{
+  "patchwarden": {
+    "commits": 5,
+    "stars": 0,
+    "headline": "chore: remove bundled security-audit skill copy",
+    "sha": "e356880",
+    "date": "2026-12-07T01:36:33Z"
+  },
+  "artex-mirage": {
+    "commits": 164,
+    "stars": 0,
+    "headline": "feat(site): Apple-style motion layer, dependency-free and CSP-safe",
+    "sha": "888670a",
+    "date": "2026-12-18T17:38:54Z"
+  },
+  "cerberus-warden": {
+    "commits": 12,
+    "stars": 0,
+    "headline": "Rename project from Cerberus Warden to Cerberus Guard",
+    "sha": "d1fb502",
+    "date": "2026-12-19T11:22:23Z"
+  },
+  "cyber-incident-ledger": {
+    "commits": 7,
+    "stars": 0,
+    "headline": "Site: fit the year bar and label the end of the story axis",
+    "sha": "a2648c8",
+    "date": "2026-12-18T17:31:33Z"
+  },
+  "lodgr": {
+    "commits": 168,
+    "stars": 0,
+    "headline": "site: a reload from the top stays at the top (no scroll anchoring ins\u2026",
+    "sha": "7ad321d",
+    "date": "2026-12-19T11:36:16Z"
+  }
+}
