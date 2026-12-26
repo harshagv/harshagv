@@ -1,0 +1,37 @@
+{
+  "patchwarden": {
+    "commits": 12,
+    "stars": 0,
+    "headline": "feat: real cPanel and Plesk connections",
+    "sha": "a8feb95",
+    "date": "2026-12-26T03:23:43Z"
+  },
+  "artex-mirage": {
+    "commits": 194,
+    "stars": 0,
+    "headline": "ops: run the honeypot day to day, and name the checks for what they p\u2026",
+    "sha": "f8fcefb",
+    "date": "2026-12-24T21:05:39Z"
+  },
+  "cerberus-guard": {
+    "commits": 20,
+    "stars": 0,
+    "headline": "Add an emulator diagram to the site",
+    "sha": "5f824dd",
+    "date": "2026-12-23T02:13:49Z"
+  },
+  "cyber-incident-ledger": {
+    "commits": 29,
+    "stars": 0,
+    "headline": "Update domutils and css-select to fix six security alerts",
+    "sha": "77658a5",
+    "date": "2026-12-26T03:42:20Z"
+  },
+  "lodgr": {
+    "commits": 261,
+    "stars": 0,
+    "headline": "decision: behind a BSB a number stays masked before an amount directl\u2026",
+    "sha": "098a0ae",
+    "date": "2026-12-26T07:59:24Z"
+  }
+}
