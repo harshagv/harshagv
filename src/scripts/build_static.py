@@ -166,6 +166,87 @@ def status_bar(live, W, y0):
   </g>"""
 
 
+# ───────────────────────────── NAME LETTERING ─────────────────────────────
+# Original geometric capitals (heavy, extended, chamfered) drawn on a 44-unit grid, filled
+# with a machined-plate texture. Real paths, so it looks the same in every browser:
+# SVGs shown through <img> on GitHub can't load web fonts.
+GLYPHS_44 = {
+    "H": "M0 0H11V17H33V0H44V44H33V27H11V44H0Z",
+    "A": "M10 0H34L44 10V44H33V30H11V44H0V10ZM11 11V20H33V11Z",
+    "R": "M0 0H34L44 10V19L38 25L44 31V44H33V33L30 30H11V44H0ZM11 10V20H33V10Z",
+    "S": "M10 0H44V11H11V17H34L44 27V34L34 44H0V33H33V27H10L0 17V10Z",
+    "G": "M10 0H44V11H11V33H33V27H24V18H44V34L34 44H10L0 34V10Z",
+    "V": "M0 0H11L22 31L33 0H44L28 44H16Z",
+}
+LETTER_W, LETTER_GAP, WORD_GAP = 44, 8, 22
+
+
+def name_lettering(text, x, baseline, cap):
+    """Returns (path_d, width): the whole name as one even-odd path."""
+    import re as _re
+    k = cap / 44
+    out, cx = [], 0.0
+    for ch in text.upper():
+        if ch == " ":
+            cx += WORD_GAP - LETTER_GAP
+            continue
+        d = GLYPHS_44[ch]
+        # move every absolute coordinate pair into place
+        cmds = _re.findall(r"[A-Za-z]|-?\d+(?:\.\d+)?", d)
+        res, mode = [], None
+        axis = 0
+        for t in cmds:
+            if t.isalpha():
+                mode, axis = t, 0
+                res.append(t)
+                continue
+            v = float(t)
+            if mode == "H":
+                v = x + (cx + v) * k
+            elif mode == "V":
+                v = baseline - cap + v * k
+            else:                       # M / L pairs
+                v = x + (cx + v) * k if axis % 2 == 0 else baseline - cap + v * k
+                axis += 1
+            res.append(f"{v:.2f}")
+        out.append(" ".join(res))
+        cx += LETTER_W + LETTER_GAP
+    width = (cx - LETTER_GAP) * k
+    return " ".join(out), width
+
+
+def machined_texture(x, y, w, h, seed=11):
+    """Procedural plate texture: recessed panels, circuit traces with pads, rivets."""
+    import random as _r
+    rnd = _r.Random(seed)
+    g = lambda v, s=3: round(v / s) * s   # noqa: E731  (snap to a 3-unit grid)
+    panels, traces, rivets = [], [], []
+    for _ in range(46):
+        pw, ph = rnd.choice([6, 9, 12, 15, 21]), rnd.choice([3, 6, 9, 12])
+        px, py = g(x + rnd.uniform(-6, w)), g(y + rnd.uniform(-3, h))
+        filled = rnd.random() < .45
+        panels.append(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" '
+                      + (f'fill="{BG}" fill-opacity=".38"/>' if filled else f'fill="none" stroke="{BG}" stroke-opacity=".75" stroke-width=".8"/>'))
+    for _ in range(40):
+        sx, sy = g(x + rnd.uniform(0, w)), g(y + rnd.uniform(0, h))
+        pts = [(sx, sy)]
+        for _ in range(rnd.choice([1, 2, 2, 3])):
+            lx, ly = pts[-1]
+            if rnd.random() < .5:
+                pts.append((g(lx + rnd.choice([-1, 1]) * rnd.uniform(6, 20)), ly))
+            else:
+                pts.append((lx, g(ly + rnd.choice([-1, 1]) * rnd.uniform(4, 14))))
+        d = "M" + " L".join(f"{a} {b}" for a, b in pts)
+        traces.append(f'<path d="{d}" fill="none" stroke="{TEXT}" stroke-opacity=".42" stroke-width=".8"/>'
+                      f'<circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="1.1" fill="{TEXT}" fill-opacity=".75"/>')
+    for _ in range(36):
+        rivets.append(f'<circle cx="{g(x + rnd.uniform(0, w))}" cy="{g(y + rnd.uniform(0, h))}" r=".9" fill="{BG}" fill-opacity=".8"/>')
+    # a few long machined seams across the letters
+    seams = "".join(f'<path d="M{x - 4} {y + h * f:.1f}H{x + w + 4}" stroke="{BG}" stroke-opacity=".55" stroke-width=".9"/>'
+                    for f in (.34, .62, .86))
+    return "".join(panels) + seams + "".join(traces) + "".join(rivets)
+
+
 # ───────────────────────────── HERO ─────────────────────────────
 def hero(live=None):
     """live: optional dict from the workflow (see build_stats.py live.json) — adds the
@@ -176,6 +257,7 @@ def hero(live=None):
     tx = wx + 32                                # text x
     t = Typer()
     css = [css_common(H), "@keyframes fadeOut { to { opacity: 0; } }"]
+    hero_defs = []
 
     body = []
     # ── perspective grid floor: lines rush from the horizon toward the viewer ──
@@ -221,26 +303,53 @@ def hero(live=None):
     junk = "#$%&@*!?<>/=+0123456789ABCDEFX"
     n_fr, t0, dt = 12, 1.0, .07
     frames = []
-    letters = [i for i, ch in enumerate(NAME) if ch != " "]
+    CAP = 42                                        # matches the old 58px name's height
+    name_d, name_w = name_lettering(NAME, tx - 2, 174, CAP)
+    disp = NAME.upper()
+    ls = name_w / len(disp) - 58 * .6               # spread the scramble to the lettering's width
+    letters = [i for i, ch in enumerate(disp) if ch != " "]
     for k in range(n_fr):
         solved = set(letters[: round(len(letters) * k / n_fr)])
         spans = "".join(
             ch if ch == " " else
             (f'<tspan fill="{ACCENT}">{esc(ch)}</tspan>' if i in solved
              else f'<tspan fill="{TEXT}" fill-opacity=".55">{esc(rnd.choice(junk))}</tspan>')
-            for i, ch in enumerate(NAME))
+            for i, ch in enumerate(disp))
         frames.append(f'<text class="dec" style="animation-delay:{t0 + k * dt:.2f}s" x="{tx - 2}" y="174" '
-                      f'font-size="58" font-weight="700" letter-spacing="-1" xml:space="preserve">{spans}</text>')
+                      f'font-size="58" font-weight="700" letter-spacing="{ls:.1f}" xml:space="preserve">{spans}</text>')
+    reveal_at = t0 + n_fr * dt
     css.append(f"""
       @keyframes decOn {{ 0%, 100% {{ opacity: 1; }} }}
       .dec {{ opacity: 0; animation: decOn {dt}s steps(1); }}
-      .reveal {{ opacity: 0; animation: fade .12s linear {t0 + n_fr * dt:.2f}s forwards; }}""")
+      .reveal {{ opacity: 0; animation: fade .12s linear {reveal_at:.2f}s forwards; }}
+      @keyframes sheen {{ 0% {{ transform: translateX(-160px); }} 22%, 100% {{ transform: translateX({name_w + 160:.0f}px); }} }}
+      .sheen {{ animation: sheen 6.5s cubic-bezier(.4,0,.2,1) {reveal_at + .3:.2f}s infinite; }}""")
+    ny0 = 174 - CAP
+    hero_defs.append(f"""
+    <path id="nameGlyphs" fill-rule="evenodd" d="{name_d}"/>
+    <clipPath id="nameClip"><use href="#nameGlyphs"/></clipPath>
+    <linearGradient id="nameFill" x1="0" y1="{ny0}" x2="0" y2="174" gradientUnits="userSpaceOnUse">
+      <stop stop-color="{ACCENT}"/><stop offset=".55" stop-color="{ACCENT}" stop-opacity="0.820"/><stop offset="1" stop-color="{ACCENT}" stop-opacity="0.500"/>
+    </linearGradient>
+    <linearGradient id="nameHi" x1="0" y1="{ny0}" x2="0" y2="174" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity="0.501"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="nameSheen" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>""")
+    tex = machined_texture(tx - 2, ny0, name_w, CAP)
     lines.append(f"""
     {"".join(frames)}
     <g class="reveal">
-      <text x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{ACCENT}" filter="url(#glow)" letter-spacing="-1">{esc(NAME)}</text>
-      <text class="gA" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{TEXT}" fill-opacity=".7" letter-spacing="-1">{esc(NAME)}</text>
-      <text class="gB" x="{tx - 2}" y="174" font-size="58" font-weight="700" fill="{ACCENT}" fill-opacity=".5" letter-spacing="-1">{esc(NAME)}</text>
+      <use href="#nameGlyphs" fill="{ACCENT}" opacity="0.450" filter="url(#softglow)"/>
+      <g clip-path="url(#nameClip)">
+        <rect x="{tx - 6}" y="{ny0 - 2}" width="{name_w + 8:.0f}" height="{CAP + 4}" fill="{BG}"/>
+        <rect x="{tx - 6}" y="{ny0 - 2}" width="{name_w + 8:.0f}" height="{CAP + 4}" fill="url(#nameFill)"/>
+        {tex}
+        <rect x="{tx - 6}" y="{ny0 - 2}" width="{name_w + 8:.0f}" height="{CAP + 4}" fill="url(#nameHi)"/>
+        <rect class="sheen" x="{tx - 120}" y="{ny0 - 4}" width="70" height="{CAP + 8}" fill="url(#nameSheen)" transform="skewX(-18)"/>
+      </g>
+      <use href="#nameGlyphs" fill="none" stroke="{TEXT}" stroke-opacity=".55" stroke-width=".9"/>
+      <use class="gA" href="#nameGlyphs" fill="{TEXT}" fill-opacity=".7"/>
+      <use class="gB" href="#nameGlyphs" fill="{ACCENT}" fill-opacity=".5"/>
     </g>""")
     # 3 — cat role
     lines.append(t.line(tx, 220, 21, 1.8, .6, [("$ ", ACCENT, ""), ("cat ./role", TEXT, "")]))
@@ -371,7 +480,7 @@ def hero(live=None):
 
     extra = (".cover { display: none; } .role { opacity: 0 !important; } .r0 { opacity: 1 !important; } "
              ".gA, .gB { display: none; } .blip { opacity: .7; } .ring { display: none; } "
-             ".reveal { opacity: 1 !important; } .flr { display: none; }")
+             ".reveal { opacity: 1 !important; } .flr { display: none; } .sheen { display: none; }")
     desc = ("Animated terminal banner: whoami decrypts to harsha g v; roles rotate through " + ", ".join(ROLES)
             + "; a radar scope sweeps identity, cloud, appsec and AI / IR quadrants and blocks a threat.")
     if live:
@@ -382,7 +491,7 @@ def hero(live=None):
     {card_clip(W, H, 20)}
     <clipPath id="win"><rect x="{wx}" y="{wy + 39}" width="{ww}" height="{wh - 40}" rx="12"/></clipPath>
     <linearGradient id="floorFadeG" x1="0" y1="{hz}" x2="0" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff"/></linearGradient>
-    <mask id="floorFade"><rect width="{W}" height="{H}" fill="url(#floorFadeG)"/></mask>
+    <mask id="floorFade"><rect width="{W}" height="{H}" fill="url(#floorFadeG)"/></mask>{"".join(hero_defs)}
     <style>{"".join(css)}
       {" ".join(t.css)}{reduced_motion(extra)}
     </style>

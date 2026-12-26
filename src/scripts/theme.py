@@ -127,6 +127,9 @@ LIGHT = {
     "#07151A": "#ECFDF3", "#061017": "#FFFFFF",   # emblem core fills
     'fill="#000" fill-opacity=".28"': 'fill="#0F172A" fill-opacity=".035"',  # lighter scanlines
     'stdDeviation="3"': 'stdDeviation="1.2"',     # tighter glow on white
+    # hero name lettering: denser fill, lighter highlight and halo so it holds up on white
+    'stop-opacity="0.820"': 'stop-opacity="0.97"', 'stop-opacity="0.500"': 'stop-opacity="0.85"',
+    'stop-opacity="0.501"': 'stop-opacity="0.22"', 'opacity="0.450"': 'opacity="0.18"',
 }
 
 
