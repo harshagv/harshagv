@@ -1,0 +1,27 @@
+[
+  {
+    "title": "The Privilege Escalation Play: A Practical Guide to SUID Exploits in DVWA",
+    "link": "https://medium.com/@harshagv/the-privilege-escalation-play-a-practical-guide-to-suid-exploits-in-dvwa-f4c7afc58e61",
+    "date": "Feb 02, 2026",
+    "tags": [],
+    "iso": "2026-02-02T17:41:41+00:00"
+  },
+  {
+    "title": "Forging the Arsenal: Your Automated DVWA PenTest Lab using Kali VM",
+    "link": "https://medium.com/@harshagv/forging-the-arsenal-your-automated-dvwa-pentest-lab-using-kali-vm-85c668f95dde",
+    "date": "Feb 02, 2026",
+    "tags": [],
+    "iso": "2026-02-02T17:41:15+00:00"
+  },
+  {
+    "title": "SSH & SCP Setup Between Host and VM (Ubuntu/Kali) Using VirtualBox",
+    "link": "https://medium.com/@harshagv/ssh-scp-setup-between-host-and-vm-ubuntu-kali-using-virtualbox-da067a3975de",
+    "date": "Aug 05, 2025",
+    "tags": [
+      "ssh",
+      "virtualbox",
+      "ubuntu"
+    ],
+    "iso": "2025-08-05T20:24:43+00:00"
+  }
+]

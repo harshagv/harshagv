@@ -1,0 +1,37 @@
+{
+  "patchwarden": {
+    "commits": 14,
+    "stars": 0,
+    "headline": "feat: show the new logo and banner on the website",
+    "sha": "4af6a11",
+    "date": "2027-01-01T14:43:48Z"
+  },
+  "artex-mirage": {
+    "commits": 194,
+    "stars": 0,
+    "headline": "ops: run the honeypot day to day, and name the checks for what they p\u2026",
+    "sha": "f8fcefb",
+    "date": "2026-12-24T21:05:39Z"
+  },
+  "cerberus-guard": {
+    "commits": 26,
+    "stars": 0,
+    "headline": "Put the logo and banner on the website",
+    "sha": "70f0e3b",
+    "date": "2027-01-01T14:43:35Z"
+  },
+  "cyber-incident-ledger": {
+    "commits": 42,
+    "stars": 0,
+    "headline": "data: +0 new, 1 updated (sources ok 35/35)",
+    "sha": "9c76fca",
+    "date": "2027-01-01T20:46:52Z"
+  },
+  "lodgr": {
+    "commits": 573,
+    "stars": 0,
+    "headline": "site: the status table knows the tests of the quarterly GSTR-2B and o\u2026",
+    "sha": "5f19dcc",
+    "date": "2027-01-01T19:54:22Z"
+  }
+}
